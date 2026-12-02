@@ -19,7 +19,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -55,7 +54,6 @@ import org.efaps.db.PrintQuery;
 import org.efaps.db.QueryBuilder;
 import org.efaps.db.SelectBuilder;
 import org.efaps.db.Update;
-import org.efaps.db.transaction.ConnectionResource;
 import org.efaps.esjp.ci.CIERP;
 import org.efaps.esjp.ci.CIProducts;
 import org.efaps.esjp.ci.CISales;
@@ -89,6 +87,7 @@ public abstract class Costing_Base
     extends AbstractCommon
     implements Job
 {
+
     /**
      * Logging instance used in this class.
      */
@@ -101,12 +100,13 @@ public abstract class Costing_Base
 
     /**
      * <p>
-     * Called by the <code>Scheduler</code> when a <code>Trigger</code>
-     * fires that is associated with the <code>Job</code>.
+     * Called by the <code>Scheduler</code> when a <code>Trigger</code> fires
+     * that is associated with the <code>Job</code>.
      * </p>
      *
      * @param _context the _context
-     * @throws JobExecutionException           if there is an exception while executing the job.
+     * @throws JobExecutionException if there is an exception while executing
+     *             the job.
      */
     @Override
     public void execute(final JobExecutionContext _context)
@@ -130,8 +130,8 @@ public abstract class Costing_Base
     }
 
     /**
-     * Used to mark an Costing as not "UpToDate" on a trigger
-     * of a document relation.
+     * Used to mark an Costing as not "UpToDate" on a trigger of a document
+     * relation.
      *
      * @param _parameter Parameter as passed by the eFaps API
      * @return new empty Return
@@ -165,8 +165,8 @@ public abstract class Costing_Base
     }
 
     /**
-     *  Used to mark an Costing as not "UpToDate" on a trigger on the Document istself.
-     *  e.g. on canceling the document
+     * Used to mark an Costing as not "UpToDate" on a trigger on the Document
+     * istself. e.g. on canceling the document
      *
      * @param _parameter the _parameter
      * @return the return
@@ -223,6 +223,7 @@ public abstract class Costing_Base
 
     /**
      * To be able to execute the update from an UserInterface.
+     *
      * @param _parameter Parameter as passed by the eFaps API
      * @return new empty Return
      * @throws EFapsException on error
@@ -234,6 +235,7 @@ public abstract class Costing_Base
                         (Object) Context.getThreadContext().getPerson().getName());
         final IJob job = new IJob()
         {
+
             /** */
             private static final long serialVersionUID = 1L;
 
@@ -265,6 +267,7 @@ public abstract class Costing_Base
 
     /**
      * To be able to execute the update from an UserInterface.
+     *
      * @param _parameter Parameter as passed by the eFaps API
      * @return new empty Return
      * @throws EFapsException on error
@@ -298,7 +301,8 @@ public abstract class Costing_Base
     /**
      * Gets the max transaction.
      *
-     * @return the max value of transactions to be read before saving the context.
+     * @return the max value of transactions to be read before saving the
+     *         context.
      */
     protected int getMaxTransaction()
     {
@@ -356,28 +360,33 @@ public abstract class Costing_Base
             Costing_Base.LOG.debug("Did Step 1");
             final int maxTrans = getMaxTransaction();
             /**
-            // check for new transactions and add the costing for them
-            final QueryBuilder attrQueryBldr = new QueryBuilder(CIProducts.CostingAbstract);
-            attrQueryBldr.addWhereAttrEqValue(CIProducts.CostingAbstract.CurrencyLink, _currencyInstance);
-            final AttributeQuery attrQuery = attrQueryBldr
-                            .getAttributeQuery(CIProducts.CostingAbstract.TransactionAbstractLink);
-
-            final QueryBuilder queryBldr = new QueryBuilder(CIProducts.TransactionInOutAbstract);
-            add2QueryBldr4Transaction(queryBldr);
-            queryBldr.addWhereAttrNotInQuery(CIProducts.TransactionInOutAbstract.ID, attrQuery);
-            queryBldr.addOrderByAttributeAsc(CIProducts.TransactionInOutAbstract.Date);
-            queryBldr.addOrderByAttributeAsc(CIProducts.TransactionInOutAbstract.Position);
-            final InstanceQuery query = queryBldr.getQuery();
-            query.setLimit(maxTrans + 5);
-            List<Instance> insts = query.executeWithoutAccessCheck();
-            **/
+             * // check for new transactions and add the costing for them final
+             * QueryBuilder attrQueryBldr = new
+             * QueryBuilder(CIProducts.CostingAbstract);
+             * attrQueryBldr.addWhereAttrEqValue(CIProducts.CostingAbstract.CurrencyLink,
+             * _currencyInstance); final AttributeQuery attrQuery =
+             * attrQueryBldr
+             * .getAttributeQuery(CIProducts.CostingAbstract.TransactionAbstractLink);
+             *
+             * final QueryBuilder queryBldr = new
+             * QueryBuilder(CIProducts.TransactionInOutAbstract);
+             * add2QueryBldr4Transaction(queryBldr);
+             * queryBldr.addWhereAttrNotInQuery(CIProducts.TransactionInOutAbstract.ID,
+             * attrQuery);
+             * queryBldr.addOrderByAttributeAsc(CIProducts.TransactionInOutAbstract.Date);
+             * queryBldr.addOrderByAttributeAsc(CIProducts.TransactionInOutAbstract.Position);
+             * final InstanceQuery query = queryBldr.getQuery();
+             * query.setLimit(maxTrans + 5); List<Instance> insts =
+             * query.executeWithoutAccessCheck();
+             **/
 
             final StringBuilder cmd = new StringBuilder();
             cmd.append("select T0.ID, T0.TYPEID ")
-                .append(" FROM ").append(CIProducts.TransactionInOutAbstract.getType().getMainTable().getSqlTable())
-                    .append(" T0 ")
-                .append(" where  T0.TYPEID in (");
-            boolean first  = true;
+                            .append(" FROM ")
+                            .append(CIProducts.TransactionInOutAbstract.getType().getMainTable().getSqlTable())
+                            .append(" T0 ")
+                            .append(" where  T0.TYPEID in (");
+            boolean first = true;
             for (final Type childType : CIProducts.TransactionInOutAbstract.getType().getChildTypes()) {
                 if (first) {
                     first = false;
@@ -387,15 +396,15 @@ public abstract class Costing_Base
                 cmd.append(childType.getId());
             }
             cmd.append(")")
-                .append(" AND T0.COMPANYID =").append(Context.getThreadContext().getCompany().getId())
-                .append(" AND NOT EXISTS (")
-                .append(" SELECT ")
-                .append(" FROM ").append( CIProducts.CostingAbstract.getType().getMainTable().getSqlTable())
-                    .append(" T2 ")
-                .append(" WHERE T2.transid = T0.ID")
-                .append(" AND T2.CURRENCYID = ").append(_currencyInstance.getId())
-                .append(" AND T2.TYPEID in (");
-            first  = true;
+                            .append(" AND T0.COMPANYID =").append(Context.getThreadContext().getCompany().getId())
+                            .append(" AND NOT EXISTS (")
+                            .append(" SELECT ")
+                            .append(" FROM ").append(CIProducts.CostingAbstract.getType().getMainTable().getSqlTable())
+                            .append(" T2 ")
+                            .append(" WHERE T2.transid = T0.ID")
+                            .append(" AND T2.CURRENCYID = ").append(_currencyInstance.getId())
+                            .append(" AND T2.TYPEID in (");
+            first = true;
             for (final Type childType : CIProducts.CostingAbstract.getType().getChildTypes()) {
                 if (first) {
                     first = false;
@@ -408,24 +417,14 @@ public abstract class Costing_Base
             LOG.info("CMD: {}", cmd);
 
             final List<Instance> insts = new ArrayList<>();
-            ConnectionResource con = null;
-            try {
-                con = Context.getThreadContext().getConnectionResource();
-                Statement stmt = null;
-                try {
-                    stmt = con.createStatement();
-                    final ResultSet rs = stmt.executeQuery(cmd.toString());
-                    while (rs.next()) {
-                        final Long id = rs.getLong(1);
-                        final Long typeId = rs.getLong(2);
-                        insts.add(Instance.get(Type.get(typeId), id));
-                    }
-                    rs.close();
-                } finally {
-                    if (stmt != null) {
-                        stmt.close();
-                    }
+            try (var stmt = Context.readOnlyConnection().createStatement()) {
+                final ResultSet rs = stmt.executeQuery(cmd.toString());
+                while (rs.next()) {
+                    final Long id = rs.getLong(1);
+                    final Long typeId = rs.getLong(2);
+                    insts.add(Instance.get(Type.get(typeId), id));
                 }
+                rs.close();
             } catch (final SQLException e) {
                 LOG.error("sql statement '" + cmd.toString() + "' not executable!", e);
             }
@@ -442,16 +441,16 @@ public abstract class Costing_Base
             final Set<TransCosting> costingTmp = new LinkedHashSet<>();
             int count = 0;
             while (multi.next()) {
-              Costing_Base.LOG.debug("Itter A: {}", multi.getCurrentInstance());
+                Costing_Base.LOG.debug("Itter A: {}", multi.getCurrentInstance());
 
                 final TransCosting transCost = getTransCosting()
-                            .setTransactionInstance(multi.getCurrentInstance())
-                            .setDocInstance(multi.<Instance>getSelect(selDocInst))
-                            .setProductInstance(multi.<Instance>getSelect(selProdInst))
-                            .setCostingQuantity(BigDecimal.ZERO)
-                            .setUpToDate(false)
-                            .setCurrencyInstance(_currencyInstance)
-                            .insertCosting();
+                                .setTransactionInstance(multi.getCurrentInstance())
+                                .setDocInstance(multi.<Instance>getSelect(selDocInst))
+                                .setProductInstance(multi.<Instance>getSelect(selProdInst))
+                                .setCostingQuantity(BigDecimal.ZERO)
+                                .setUpToDate(false)
+                                .setCurrencyInstance(_currencyInstance)
+                                .insertCosting();
                 costingTmp.add(transCost);
                 Costing_Base.LOG.debug("Adding Number: {} for TransCosting: {}", count, transCost);
                 count++;
@@ -520,7 +519,8 @@ public abstract class Costing_Base
      * Update cost.
      *
      * @param _currencyInstance the currency instance
-     * @param _transCostList TransCosting containing the information to register the cost
+     * @param _transCostList TransCosting containing the information to register
+     *            the cost
      * @throws EFapsException on error
      */
     protected void updateCost(final Instance _currencyInstance,
@@ -631,12 +631,13 @@ public abstract class Costing_Base
         while (multi.next()) {
             if (start) {
                 final TransCosting transCostingTmp = getTransCosting()
-                        .setTransactionInstance(multi.getCurrentInstance())
-                        .setDate(multi.<DateTime>getAttribute(CIProducts.TransactionInOutAbstract.Date))
-                        .setTransactionQuantity(
-                                        multi.<BigDecimal>getAttribute(CIProducts.TransactionInOutAbstract.Quantity))
-                        .setProductInstance(multi.<Instance>getSelect(selProdInst))
-                        .setCurrencyInstance(_currencyInstance);
+                                .setTransactionInstance(multi.getCurrentInstance())
+                                .setDate(multi.<DateTime>getAttribute(CIProducts.TransactionInOutAbstract.Date))
+                                .setTransactionQuantity(
+                                                multi.<BigDecimal>getAttribute(
+                                                                CIProducts.TransactionInOutAbstract.Quantity))
+                                .setProductInstance(multi.<Instance>getSelect(selProdInst))
+                                .setCurrencyInstance(_currencyInstance);
                 tcList.add(transCostingTmp);
             }
             // in case that there were other the same day but before
@@ -672,13 +673,16 @@ public abstract class Costing_Base
                             if (current.getCost().compareTo(cost) != 0) {
                                 current.setCost(cost);
                                 update = true;
-                                // if the current cost was updated, the following must be update also
+                                // if the current cost was updated, the
+                                // following must be update also
                                 forceCostFromDoc = true;
                             }
                         }
-                        // check if the costing has a cost assigned, if not inherit from previous
+                        // check if the costing has a cost assigned, if not
+                        // inherit from previous
                         if (current.getCost().compareTo(BigDecimal.ZERO) == 0) {
-                            // it mus be inherited the average, but if not exist use the cost directly
+                            // it mus be inherited the average, but if not exist
+                            // use the cost directly
                             if (prev.getResult().compareTo(BigDecimal.ZERO) == 0) {
                                 current.setCost(prev.getCost());
                             } else {
@@ -689,10 +693,11 @@ public abstract class Costing_Base
 
                         final BigDecimal divisor = newCostQuantity.add(current.getTransactionQuantity());
                         final BigDecimal result;
-                        // the previous quantity of the stock was negativ or zero, so result must be the cost
+                        // the previous quantity of the stock was negativ or
+                        // zero, so result must be the cost
                         if (newCostQuantity.compareTo(BigDecimal.ZERO) <= 0) {
                             result = current.getCost();
-                        // the devisor is not zero
+                            // the devisor is not zero
                         } else if (divisor.compareTo(BigDecimal.ZERO) != 0) {
                             result = prev.getResult().multiply(newCostQuantity)
                                             .add(current.getCost().multiply(current.getTransactionQuantity()))
@@ -717,7 +722,8 @@ public abstract class Costing_Base
                     current.updateCosting();
                     Costing_Base.LOG.debug("Update TransactionCosting: {}", current);
                 }
-            } else // if the current was marked for update (happens only if it also
+            } else // if the current was marked for update (happens only if it
+                   // also
             // was the first ever)
             if (!current.isUpToDate() && !current.isOutBound()) {
                 final BigDecimal cost = current.getCostFromDocument();
@@ -765,7 +771,8 @@ public abstract class Costing_Base
                         CIProducts.CostingAbstract.TransactionAbstractLink);
 
         Costing_Base.LOG.trace("Searching Penultimate in same date");
-        // first check if for the same date exists one (partial update), also must verify the position
+        // first check if for the same date exists one (partial update), also
+        // must verify the position
         final QueryBuilder queryBldr = new QueryBuilder(CIProducts.TransactionInOutAbstract);
         add2QueryBldr4Transaction(queryBldr);
         queryBldr.addWhereAttrEqValue(CIProducts.TransactionInOutAbstract.Product, transCosting.getProductInstance());
@@ -794,7 +801,8 @@ public abstract class Costing_Base
                 prev = multi.getCurrentInstance();
             }
         }
-        // if not found yet check on all dates before, but still only "UpToDate" ones  (partial update)
+        // if not found yet check on all dates before, but still only "UpToDate"
+        // ones (partial update)
         if (prev == null) {
             Costing_Base.LOG.trace("Searching Penultimate in 'UpToDates'");
             final QueryBuilder queryBldr2 = new QueryBuilder(CIProducts.TransactionInOutAbstract);
@@ -814,7 +822,8 @@ public abstract class Costing_Base
         } else if (transInstance == null) {
             transInstance = prev;
         }
-        // still not found yet check on all no matter of the "UpToDate" or date (update all)
+        // still not found yet check on all no matter of the "UpToDate" or date
+        // (update all)
         if (prev == null) {
             Costing_Base.LOG.trace("Searching Penultimate over all");
             final QueryBuilder queryBldr2 = new QueryBuilder(CIProducts.TransactionInOutAbstract);
@@ -969,8 +978,10 @@ public abstract class Costing_Base
             final BigDecimal quantity = multi.getAttribute(CIProducts.CostingAbstract.Quantity);
             final BigDecimal cost = multi.getAttribute(CIProducts.CostingAbstract.Cost);
             final BigDecimal result = multi.getAttribute(CIProducts.CostingAbstract.Result);
-            // no rate conversion needed if not an alternative and the base currency is wanted or
-            // if alternative and the wanted is equal as the currency for the transaction
+            // no rate conversion needed if not an alternative and the base
+            // currency is wanted or
+            // if alternative and the wanted is equal as the currency for the
+            // transaction
             if (_alterCurrencyInstance == null && _currencyInstance.equals(Currency.getBaseCurrency())
                             || _alterCurrencyInstance != null && _currencyInstance.equals(currencyInst)) {
                 final CostingInfo info = new CostingInfo().setQuantity(quantity).setCost(cost).setResult(result);
@@ -1019,94 +1030,95 @@ public abstract class Costing_Base
         if (ArrayUtils.isEmpty(keyFields) || ArrayUtils.isEmpty(valueFields)) {
             Costing_Base.LOG.error("Missing Parameter 'CurrencyOID'");
             throw new EFapsException(Costing.class, "MissingParameter");
-        } else {
-            String currencyOID = "";
-            for (int i = 0; i < keyFields.length; i++) {
-                switch (keyFields[i]) {
-                    case "CurrencyOID":
-                        currencyOID = valueFields[i];
-                        break;
+        }
+        String currencyOID = "";
+        for (int i = 0; i < keyFields.length; i++) {
+            switch (keyFields[i]) {
+                case "CurrencyOID":
+                    currencyOID = valueFields[i];
+                    break;
 
-                    default:
-                        break;
-                }
+                default:
+                    break;
             }
-            final Instance currencyInstance = Instance.get(currencyOID);
-            if (!currencyInstance.isValid()) {
-                Costing_Base.LOG.error("Missing Parameter 'CurrencyOID'");
-                throw new EFapsException(Costing.class, "MissingParameter");
+        }
+        final Instance currencyInstance = Instance.get(currencyOID);
+        if (!currencyInstance.isValid()) {
+            Costing_Base.LOG.error("Missing Parameter 'CurrencyOID'");
+            throw new EFapsException(Costing.class, "MissingParameter");
+        }
+        final QueryBuilder attrQueryBldr = new QueryBuilder(CIProducts.TransactionInbound);
+        attrQueryBldr.addType(CIProducts.TransactionInbound4StaticStorage);
+
+        final QueryBuilder queryBldr = new QueryBuilder(CIProducts.CostingAbstract);
+        queryBldr.addWhereAttrEqValue(CIProducts.CostingAbstract.CurrencyLink, currencyInstance);
+        queryBldr.addWhereAttrInQuery(CIProducts.CostingAbstract.TransactionAbstractLink,
+                        attrQueryBldr.getAttributeQuery(CIProducts.TransactionInbound.ID));
+        final MultiPrintQuery multi = queryBldr.getPrint();
+        final SelectBuilder selTrans = SelectBuilder.get()
+                        .linkto(CIProducts.CostingAbstract.TransactionAbstractLink);
+        final SelectBuilder selTransDate = new SelectBuilder(selTrans)
+                        .attribute(CIProducts.TransactionAbstract.Date);
+        final SelectBuilder selTransProdInst = new SelectBuilder(selTrans)
+                        .linkto(CIProducts.TransactionAbstract.Product).instance();
+        multi.addSelect(selTransDate, selTransProdInst);
+        multi.addAttribute(CIProducts.CostingAbstract.Result);
+        multi.executeWithoutAccessCheck();
+        final List<TransCosting> costings = new ArrayList<>();
+        CIType costType = null;
+        while (multi.next()) {
+            if (costType == null) {
+                costType = multi.getCurrentInstance().getType().isCIType(CIProducts.Costing)
+                                ? CIProducts.ProductCost
+                                : CIProducts.ProductCostAlternative;
             }
-            final QueryBuilder attrQueryBldr = new QueryBuilder(CIProducts.TransactionInbound);
-            attrQueryBldr.addType(CIProducts.TransactionInbound4StaticStorage);
+            costings.add(getTransCosting()
+                            .setCurrencyInstance(currencyInstance)
+                            .setResult(multi.<BigDecimal>getAttribute(CIProducts.CostingAbstract.Result))
+                            .setDate(multi.<DateTime>getSelect(selTransDate))
+                            .setProductInstance(multi.<Instance>getSelect(selTransProdInst)));
+        }
 
-            final QueryBuilder queryBldr = new QueryBuilder(CIProducts.CostingAbstract);
-            queryBldr.addWhereAttrEqValue(CIProducts.CostingAbstract.CurrencyLink, currencyInstance);
-            queryBldr.addWhereAttrInQuery(CIProducts.CostingAbstract.TransactionAbstractLink,
-                            attrQueryBldr.getAttributeQuery(CIProducts.TransactionInbound.ID));
-            final MultiPrintQuery multi = queryBldr.getPrint();
-            final SelectBuilder selTrans = SelectBuilder.get()
-                            .linkto(CIProducts.CostingAbstract.TransactionAbstractLink);
-            final SelectBuilder selTransDate = new SelectBuilder(selTrans)
-                            .attribute(CIProducts.TransactionAbstract.Date);
-            final SelectBuilder selTransProdInst = new SelectBuilder(selTrans)
-                            .linkto(CIProducts.TransactionAbstract.Product).instance();
-            multi.addSelect(selTransDate, selTransProdInst);
-            multi.addAttribute(CIProducts.CostingAbstract.Result);
-            multi.executeWithoutAccessCheck();
-            final List<TransCosting> costings = new ArrayList<>();
-            CIType costType = null;
-            while (multi.next()) {
-                if (costType == null) {
-                    costType = multi.getCurrentInstance().getType().isCIType(CIProducts.Costing)
-                                    ? CIProducts.ProductCost : CIProducts.ProductCostAlternative;
-                }
-                costings.add(getTransCosting()
-                                .setCurrencyInstance(currencyInstance)
-                                .setResult(multi.<BigDecimal>getAttribute(CIProducts.CostingAbstract.Result))
-                                .setDate(multi.<DateTime>getSelect(selTransDate))
-                                .setProductInstance(multi.<Instance>getSelect(selTransProdInst)));
+        Collections.sort(costings, (_arg0,
+                                    _arg1) -> {
+            int ret = 0;
+            try {
+                ret = _arg0.getDate().compareTo(_arg1.getDate());
+            } catch (final EFapsException e) {
+                Costing_Base.LOG.error("Catched EFapsException", e);
             }
+            return ret;
+        });
 
-            Collections.sort(costings, (_arg0, _arg1) -> {
-                int ret = 0;
-                try {
-                    ret  =  _arg0.getDate().compareTo(_arg1.getDate());
-                } catch (final EFapsException e) {
-                    Costing_Base.LOG.error("Catched EFapsException", e);
-                }
-                return ret;
-            });
-
-            for (final TransCosting transCost : costings) {
-                final QueryBuilder costBldr = new QueryBuilder(costType);
-                costBldr.addWhereAttrEqValue(CIProducts.ProductCostAbstract.ProductLink,
-                                transCost.getProductInstance());
-                costBldr.addWhereAttrGreaterValue(CIProducts.ProductCostAbstract.ValidUntil,
-                                transCost.getDate().withTimeAtStartOfDay().minusMinutes(1));
-                costBldr.addWhereAttrLessValue(CIProducts.ProductCostAbstract.ValidFrom,
-                                transCost.getDate().withTimeAtStartOfDay().plusMinutes(1));
-                if (costType.equals(CIProducts.ProductCostAlternative)) {
-                    costBldr.addWhereAttrEqValue(CIProducts.ProductCostAlternative.CurrencyLink, currencyInstance);
-                }
-                BigDecimal currPrice = BigDecimal.ZERO;
-                final MultiPrintQuery costMulti = costBldr.getPrint();
-                costMulti.addAttribute(CIProducts.ProductCostAbstract.Price);
-                costMulti.executeWithoutAccessCheck();
-                if (costMulti.next()) {
-                    currPrice = costMulti.<BigDecimal>getAttribute(CIProducts.ProductCostAbstract.Price);
-                }
-                if (transCost.getResult().compareTo(BigDecimal.ZERO) != 0 && currPrice.compareTo(transCost.getResult()
-                                .setScale(currPrice.scale(), RoundingMode.HALF_UP)) != 0) {
-                    Costing_Base.LOG.debug(" Updating Cost for: {}", transCost);
-                    final Insert insert = new Insert(costType);
-                    insert.add(CIProducts.ProductCostAbstract.ProductLink, transCost.getProductInstance());
-                    insert.add(CIProducts.ProductCostAbstract.Price, transCost.getResult());
-                    insert.add(CIProducts.ProductCostAbstract.ValidFrom, transCost.getDate().withTimeAtStartOfDay());
-                    insert.add(CIProducts.ProductCostAbstract.ValidUntil,
-                                    transCost.getDate().plusYears(10).withTimeAtStartOfDay());
-                    insert.add(CIProducts.ProductCostAbstract.CurrencyLink, currencyInstance);
-                    insert.executeWithoutAccessCheck();
-                }
+        for (final TransCosting transCost : costings) {
+            final QueryBuilder costBldr = new QueryBuilder(costType);
+            costBldr.addWhereAttrEqValue(CIProducts.ProductCostAbstract.ProductLink,
+                            transCost.getProductInstance());
+            costBldr.addWhereAttrGreaterValue(CIProducts.ProductCostAbstract.ValidUntil,
+                            transCost.getDate().withTimeAtStartOfDay().minusMinutes(1));
+            costBldr.addWhereAttrLessValue(CIProducts.ProductCostAbstract.ValidFrom,
+                            transCost.getDate().withTimeAtStartOfDay().plusMinutes(1));
+            if (costType.equals(CIProducts.ProductCostAlternative)) {
+                costBldr.addWhereAttrEqValue(CIProducts.ProductCostAlternative.CurrencyLink, currencyInstance);
+            }
+            BigDecimal currPrice = BigDecimal.ZERO;
+            final MultiPrintQuery costMulti = costBldr.getPrint();
+            costMulti.addAttribute(CIProducts.ProductCostAbstract.Price);
+            costMulti.executeWithoutAccessCheck();
+            if (costMulti.next()) {
+                currPrice = costMulti.<BigDecimal>getAttribute(CIProducts.ProductCostAbstract.Price);
+            }
+            if (transCost.getResult().compareTo(BigDecimal.ZERO) != 0 && currPrice.compareTo(transCost.getResult()
+                            .setScale(currPrice.scale(), RoundingMode.HALF_UP)) != 0) {
+                Costing_Base.LOG.debug(" Updating Cost for: {}", transCost);
+                final Insert insert = new Insert(costType);
+                insert.add(CIProducts.ProductCostAbstract.ProductLink, transCost.getProductInstance());
+                insert.add(CIProducts.ProductCostAbstract.Price, transCost.getResult());
+                insert.add(CIProducts.ProductCostAbstract.ValidFrom, transCost.getDate().withTimeAtStartOfDay());
+                insert.add(CIProducts.ProductCostAbstract.ValidUntil,
+                                transCost.getDate().plusYears(10).withTimeAtStartOfDay());
+                insert.add(CIProducts.ProductCostAbstract.CurrencyLink, currencyInstance);
+                insert.executeWithoutAccessCheck();
             }
         }
         return new Return();
@@ -1117,6 +1129,7 @@ public abstract class Costing_Base
      */
     public static class CostingInfo
     {
+
         /**
          * The Costing Instance.
          */
@@ -1225,7 +1238,6 @@ public abstract class Costing_Base
             return this;
         }
     }
-
 
     /**
      * Class that represents an transaction and its related Costing.
@@ -1402,7 +1414,8 @@ public abstract class Costing_Base
                 costTmp = getCostFromDocument();
             }
             final Insert insert = new Insert(Currency.getBaseCurrency().equals(getCurrencyInstance())
-                            ? CIProducts.Costing : CIProducts.CostingAlternative);
+                            ? CIProducts.Costing
+                            : CIProducts.CostingAlternative);
             insert.add(CIProducts.CostingAbstract.Quantity, getCostingQuantity());
             insert.add(CIProducts.CostingAbstract.TransactionAbstractLink, getTransactionInstance());
             insert.add(CIProducts.CostingAbstract.Cost, costTmp);
@@ -1464,7 +1477,8 @@ public abstract class Costing_Base
          * @return value of instance variable {@link #costingInstance}
          * @throws EFapsException on error
          */
-        public Instance getCostingInstance() throws EFapsException
+        public Instance getCostingInstance()
+            throws EFapsException
         {
             if (this.costingInstance == null) {
                 initCosting();
@@ -1589,7 +1603,8 @@ public abstract class Costing_Base
         /**
          * Gets the quantity.
          *
-         * @return the Quantity of this instance = CostingQuantity + TransactionQuantity
+         * @return the Quantity of this instance = CostingQuantity +
+         *         TransactionQuantity
          * @throws EFapsException on error
          */
         public BigDecimal getQuantity()
@@ -1601,7 +1616,8 @@ public abstract class Costing_Base
         /**
          * Setter method for instance variable {@link #costingQuantity}.
          *
-         * @param _costingQuantity value for instance variable {@link #costingQuantity}
+         * @param _costingQuantity value for instance variable
+         *            {@link #costingQuantity}
          * @return the trans costing
          */
         public TransCosting setCostingQuantity(final BigDecimal _costingQuantity)
@@ -1616,7 +1632,8 @@ public abstract class Costing_Base
          * @return value of instance variable {@link #cost}
          * @throws EFapsException on error
          */
-        public BigDecimal getCost() throws EFapsException
+        public BigDecimal getCost()
+            throws EFapsException
         {
             initCosting();
             return this.cost;
@@ -1625,7 +1642,8 @@ public abstract class Costing_Base
         /**
          * Gets the cost from document.
          *
-         * @return the Cost to be used for Costing retrieved by analyzing the related Documents
+         * @return the Cost to be used for Costing retrieved by analyzing the
+         *         related Documents
          * @throws EFapsException on error
          */
         public BigDecimal getCostFromDocument()
@@ -1635,7 +1653,8 @@ public abstract class Costing_Base
             initCosting();
             if (CostingState.ACTIVE.equals(getCostingState())) {
                 Costing_Base.LOG.debug("Analysing Cost From Document for: {}", this);
-                // this is the transaction that inits a storage therefore search in
+                // this is the transaction that inits a storage therefore search
+                // in
                 // cost table
                 if (getTransactionInstance().getType().isCIType(CIProducts.TransactionInbound4StaticStorage)) {
                     final PrintQuery print = new PrintQuery(getTransactionInstance());
@@ -1904,7 +1923,8 @@ public abstract class Costing_Base
         {
             if (!this.initialized) {
                 this.initialized = true;
-                // if the transaction was canceled do not search for cost, it must be inherited
+                // if the transaction was canceled do not search for cost, it
+                // must be inherited
                 boolean found = isCanceledTransaction(getBaseDocInst());
                 if (!found) {
                     if (CISales.RecievingTicket.getType().equals(getBaseDocInst().getType())) {
@@ -1941,11 +1961,11 @@ public abstract class Costing_Base
         }
 
         /**
-         * Verify for incoming invoice.
-         * For an invoice check if an credit note must be applied, but only
-         * if the creditnote was not used with a movement. (ShadowDoc)
-         * In case their is a creditnote a new cost per unit must be
-         * calculated.
+         * Verify for incoming invoice. For an invoice check if an credit note
+         * must be applied, but only if the creditnote was not used with a
+         * movement. (ShadowDoc) In case their is a creditnote a new cost per
+         * unit must be calculated.
+         *
          * @throws EFapsException on error
          */
         protected void verify4IncomingInvoice()
@@ -1968,7 +1988,8 @@ public abstract class Costing_Base
                 queryBldr.addWhereAttrInQuery(CISales.IncomingCreditNotePosition.IncomingCreditNote,
                                 icnAttrQueryBldr.getAttributeQuery(CISales.IncomingCreditNote.ID));
                 queryBldr.addWhereAttrInQuery(CISales.IncomingCreditNotePosition.IncomingCreditNote,
-                            relAttrQueryBldr.getAttributeQuery(CISales.IncomingCreditNote2IncomingInvoice.FromLink));
+                                relAttrQueryBldr.getAttributeQuery(
+                                                CISales.IncomingCreditNote2IncomingInvoice.FromLink));
                 queryBldr.addWhereAttrNotInQuery(CISales.IncomingCreditNotePosition.IncomingCreditNote,
                                 tdsAttrQueryBldr.getAttributeQuery(
                                                 CISales.IncomingCreditNote2TransactionDocumentShadowIn.FromLink));
@@ -2328,8 +2349,8 @@ public abstract class Costing_Base
             print.executeWithoutAccessCheck();
             final Status status = Status.get(print.<Long>getAttribute(CIERP.DocumentAbstract.StatusAbstract));
             return Status.find(CISales.RecievingTicketStatus.Canceled).equals(status)
-                            ||  Status.find(CISales.TransactionDocumentShadowInStatus.Canceled).equals(status)
-                            ||  Status.find(CISales.ProductionReportStatus.Canceled).equals(status);
+                            || Status.find(CISales.TransactionDocumentShadowInStatus.Canceled).equals(status)
+                            || Status.find(CISales.ProductionReportStatus.Canceled).equals(status);
         }
 
         /**
