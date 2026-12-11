@@ -27,7 +27,6 @@ import java.util.Properties;
 import java.util.UUID;
 
 import org.apache.commons.lang3.ArrayUtils;
-import org.apache.commons.lang3.BooleanUtils;
 import org.efaps.admin.common.MsgPhrase;
 import org.efaps.admin.common.SystemConfiguration;
 import org.efaps.admin.datamodel.Type;
@@ -43,16 +42,31 @@ import org.efaps.db.Instance;
 import org.efaps.db.MultiPrintQuery;
 import org.efaps.db.QueryBuilder;
 import org.efaps.db.SelectBuilder;
+import org.efaps.eql.EQL;
+import org.efaps.esjp.ci.CIContacts;
 import org.efaps.esjp.ci.CIHumanResource;
 import org.efaps.esjp.ci.CISales;
 import org.efaps.esjp.common.jasperreport.AbstractDynamicReport;
 import org.efaps.esjp.common.jasperreport.AbstractDynamicReport_Base;
+import org.efaps.esjp.common.parameter.ParameterUtil;
+import org.efaps.esjp.common.properties.PropertiesUtil;
+import org.efaps.esjp.contacts.Contacts;
+import org.efaps.esjp.db.InstanceUtils;
+import org.efaps.esjp.erp.AbstractGroupedByDate;
+import org.efaps.esjp.erp.AbstractGroupedByDate_Base;
 import org.efaps.esjp.erp.AbstractGroupedByDate_Base.DateGroup;
 import org.efaps.esjp.erp.Currency;
 import org.efaps.esjp.erp.CurrencyInst;
 import org.efaps.esjp.erp.FilteredReport;
+import org.efaps.esjp.erp.rest.modules.IFilteredReportProvider;
 import org.efaps.esjp.sales.report.DocumentSumGroupedByDate_Base.ValueList;
 import org.efaps.esjp.sales.util.Sales;
+import org.efaps.esjp.ui.rest.AutocompleteController;
+import org.efaps.esjp.ui.rest.dto.AutocompleteResponseDto;
+import org.efaps.esjp.ui.rest.dto.OptionDto;
+import org.efaps.esjp.ui.rest.dto.ValueDto;
+import org.efaps.esjp.ui.rest.dto.ValueDto.Builder;
+import org.efaps.esjp.ui.rest.dto.ValueType;
 import org.efaps.util.EFapsException;
 import org.joda.time.DateTime;
 import org.joda.time.format.DateTimeFormat;
@@ -80,6 +94,7 @@ import net.sf.jasperreports.engine.data.JRMapCollectionDataSource;
 @EFapsApplication("eFapsApp-Sales")
 public abstract class Employee2DocReport_Base
     extends FilteredReport
+    implements IFilteredReportProvider
 {
 
     /**
@@ -134,7 +149,8 @@ public abstract class Employee2DocReport_Base
      * @return the report class
      * @throws EFapsException on error
      */
-    protected AbstractDynamicReport getReport(final Parameter _parameter)
+    @Override
+    public AbstractDynamicReport getReport(final Parameter _parameter)
         throws EFapsException
     {
         return new DynEmployee2DocReport(this);
@@ -161,6 +177,181 @@ public abstract class Employee2DocReport_Base
         if (ret == null) {
             ret = Sales.REPORT_EMPLOYEE2DOC.get();
         }
+        return ret;
+    }
+
+    @Override
+    public Object evalDefaultValue4Key(final String key)
+    {
+        return switch (key) {
+            case "dateFrom": {
+                try {
+                    final var zoneId = Context.getThreadContext().getZoneId();
+                    final var adjuster = evalTemporalAdjuster(Sales.REPORT_EMPLOYEE2DOC.get(), "DefaultDateFrom");
+                    yield LocalDate.now(zoneId).with(adjuster);
+                } catch (final EFapsException e) {
+                    LOG.error("Catched", e);
+                }
+            }
+            case "dateTo": {
+                try {
+                    final var zoneId = Context.getThreadContext().getZoneId();
+                    yield LocalDate.now(zoneId);
+                } catch (final EFapsException e) {
+                    LOG.error("Catched", e);
+                }
+            }
+            case "type": {
+                try {
+                    final var typeKeys = PropertiesUtil.analyseProperty(Sales.REPORT_EMPLOYEE2DOC.get(), "Type", 0)
+                                    .values()
+                                    .toArray(String[]::new);
+                    yield getOptions4Types(typeKeys).stream().map(OptionDto::getValue).toList();
+                } catch (final EFapsException e) {
+                    LOG.error("Catched", e);
+                }
+            }
+            case "dateGroup": {
+                yield AbstractGroupedByDate_Base.DateGroup.MONTH.name();
+            }
+            default:
+                yield null;
+        };
+    }
+
+    @Override
+    public List<ValueDto> getFilters()
+    {
+        final List<ValueDto> ret = new ArrayList<>();
+        final var filterMap = getFilterMap();
+        try {
+            for (final var filterDef : getFilterDefinitions()) {
+                final var value = filterMap.get(filterDef.getName());
+                LOG.debug("Filtermap {} - {}", filterDef.getName(), value);
+                switch (filterDef.getName()) {
+                    case "contactGroup", "docDetails" ->
+                        ret.add(filterDef.withValue(toBoolean(value)).build());
+                    case "type" -> {
+                        final var typeValue = ((List<?>) value).stream().map(this::toLong).toList();
+                        ret.add(filterDef.withValue(typeValue).build());
+                    }
+                    case "contact" -> {
+                        if (value == null) {
+                            ret.add(filterDef.build());
+                        } else {
+                            final List<OptionDto> contactOptions = new ArrayList<>();
+                            final var contactInsts = (List<Instance>) filterMap.get("contact");
+                            final var contactOids = contactInsts.stream().map(Instance::getOid).toList();
+                            final var contactEval = EQL.builder()
+                                            .print(contactInsts.toArray(new Instance[contactInsts.size()]))
+                                            .attribute(CIContacts.Contact.Name)
+                                            .evaluate();
+                            while (contactEval.next()) {
+                                contactOptions.add(OptionDto.builder()
+                                                .withLabel(contactEval.get(CIContacts.Contact.Name))
+                                                .withValue(contactEval.inst().getOid())
+                                                .build());
+                            }
+                            ret.add(filterDef.withValue(contactOids).withOptions(contactOptions).build());
+                        }
+                    }
+                    default -> ret.add(filterDef.withValue(value).build());
+                }
+            }
+        } catch (final EFapsException e) {
+            LOG.error("Catched", e);
+        }
+        return ret;
+    }
+
+    @Override
+    public List<Builder> getFilterDefinitions()
+        throws EFapsException
+    {
+        final List<Builder> ret = new ArrayList<>();
+        ret.add(ValueDto.builder()
+                        .withName("dateFrom")
+                        .withLabel(getLabel("dateFrom"))
+                        .withType(ValueType.DATE)
+                        .withRequired(true));
+        ret.add(ValueDto.builder()
+                        .withName("dateTo")
+                        .withLabel(getLabel("dateTo"))
+                        .withType(ValueType.DATE)
+                        .withRequired(true));
+
+        final var typeKeys = PropertiesUtil.analyseProperty(Sales.REPORT_EMPLOYEE2DOC.get(), "Type", 0)
+                        .values()
+                        .toArray(String[]::new);
+
+        ret.add(ValueDto.builder()
+                        .withName("type")
+                        .withLabel(getLabel("type"))
+                        .withType(ValueType.CHECKBOX)
+                        .withRequired(true)
+                        .withOptions(getOptions4Types(typeKeys)));
+
+        ret.add(ValueDto.builder()
+                        .withName("contact")
+                        .withLabel(getLabel("contact"))
+                        .withType(ValueType.AUTOCOMPLETE));
+
+        ret.add(ValueDto.builder()
+                        .withName("currency")
+                        .withLabel(getLabel("currency"))
+                        .withType(ValueType.DROPDOWN)
+                        .withOptions(getOptions4Currency(true, true)));
+
+        ret.add(ValueDto.builder()
+                        .withName("dateGroup")
+                        .withLabel(getLabel("dateGroup"))
+                        .withType(ValueType.RADIO)
+                        .withOptions(getOptions4Enum(DateGroup.class)));
+
+        ret.add(ValueDto.builder()
+                        .withName("contactGroup")
+                        .withLabel(getLabel("contactGroup"))
+                        .withType(ValueType.RADIO)
+                        .withOptions(getOptions4Boolean("contactGroup")));
+
+        ret.add(ValueDto.builder()
+                        .withName("docDetails")
+                        .withLabel(getLabel("docDetails"))
+                        .withType(ValueType.RADIO)
+                        .withOptions(getOptions4Boolean("docDetails")));
+        return ret;
+    }
+
+    @Override
+    public AutocompleteResponseDto autocomplete(final String fieldName,
+                                                final String term)
+    {
+        final List<OptionDto> options = new ArrayList<>();
+        try {
+            final var parameters = ParameterUtil.instance();
+            parameters.put(ParameterValues.OTHERS, term);
+            final var returns = new Contacts().autoComplete4Contact(parameters);
+            final List<?> values = (List<?>) returns.get(ReturnValues.VALUES);
+            options.addAll(new AutocompleteController().evalOptions(values));
+        } catch (final EFapsException e) {
+            LOG.error("Catched", e);
+        }
+        return AutocompleteResponseDto.builder()
+                        .withOptions(options)
+                        .build();
+    }
+
+    @Override
+    public Object evalFilterValue4Key(final String key,
+                                      final List<String> values)
+    {
+        Object ret = null;
+        if ("contact".equals(key)) {
+            ret = values.stream().map(Instance::get).toList();
+        } else {
+            ret =  values == null ? null : values.get(0);
+        }
+        LOG.debug("evalFilterValue4Key: {} - {}", key, ret);
         return ret;
     }
 
@@ -257,10 +448,9 @@ public abstract class Employee2DocReport_Base
                                                 final QueryBuilder _queryBldr)
             throws EFapsException
         {
-            final Map<String, Object> filter = getFilteredReport().getFilterMap(_parameter);
-            final InstanceFilterValue filterValue = (InstanceFilterValue) filter.get("contact");
-            if (filterValue != null && filterValue.getObject() != null && filterValue.getObject().isValid()) {
-                _queryBldr.addWhereAttrEqValue(CISales.DocumentAbstract.Contact, filterValue.getObject());
+            final var contactInst = filteredReport.evaluateInstanceFilter("contact");
+            if (InstanceUtils.isValid(contactInst)) {
+                _queryBldr.addWhereAttrEqValue(CISales.DocumentAbstract.Contact, contactInst);
             }
 
             if (Sales.REPORT_EMPLOYEE2DOC_CONDITION.get() && ArrayUtils.isNotEmpty(getConditionInsts(_parameter))) {
@@ -270,10 +460,12 @@ public abstract class Employee2DocReport_Base
 
                 if (isConditionNegate(_parameter)) {
                     _queryBldr.addWhereAttrNotInQuery(CISales.DocumentAbstract.ID,
-                            attrQueryBldr.getAttributeQuery(CISales.ChannelCondition2DocumentAbstract.ToAbstractLink));
+                                    attrQueryBldr.getAttributeQuery(
+                                                    CISales.ChannelCondition2DocumentAbstract.ToAbstractLink));
                 } else {
                     _queryBldr.addWhereAttrInQuery(CISales.DocumentAbstract.ID,
-                            attrQueryBldr.getAttributeQuery(CISales.ChannelCondition2DocumentAbstract.ToAbstractLink));
+                                    attrQueryBldr.getAttributeQuery(
+                                                    CISales.ChannelCondition2DocumentAbstract.ToAbstractLink));
                 }
             }
         }
@@ -327,6 +519,7 @@ public abstract class Employee2DocReport_Base
         {
             final DocumentSumGroupedByDate ds = new DocumentSumGroupedByDate()
             {
+
                 @Override
                 protected void add2QueryBuilder(final Parameter _parameter,
                                                 final QueryBuilder _queryBldr)
@@ -367,21 +560,14 @@ public abstract class Employee2DocReport_Base
             final var dateTo = (LocalDate) filter.get("dateTo");
             final List<Type> typeList;
             if (filter.containsKey("type")) {
-                typeList = new ArrayList<>();
-                final TypeFilterValue filters = (TypeFilterValue) filter.get("type");
-                for (final Long typeid : filters.getObject()) {
-                    typeList.add(Type.get(typeid));
-                }
+                typeList = getFilteredReport().evaluateTypeFilter("type");
             } else {
                 typeList = getFilteredReport().getTypeList(_parameter);
             }
             final Properties props = getFilteredReport().getProperties4TypeList(_parameter, null);
-            final DocumentSumGroupedByDate_Base.DateGroup dateGroup;
-            if (filter.containsKey("dateGroup") && filter.get("dateGroup") != null) {
-                dateGroup = (DateGroup) ((EnumFilterValue) filter.get("dateGroup")).getObject();
-            } else {
-                dateGroup = DocumentSumGroupedByDate_Base.DateGroup.MONTH;
-            }
+
+            final var dateGroup = getFilteredReport().evaluateEnumFilter("dateGroup",
+                            AbstractGroupedByDate.DateGroup.class, AbstractGroupedByDate.DateGroup.MONTH);
 
             return ds.getValueList(_parameter, dateFrom, dateTo, dateGroup, props,
                             typeList.toArray(new Type[typeList.size()]));
@@ -389,8 +575,8 @@ public abstract class Employee2DocReport_Base
 
         @Override
         protected void addColumnDefinition(final Parameter _parameter,
-                                          final JasperReportBuilder _builder)
-                                              throws EFapsException
+                                           final JasperReportBuilder _builder)
+            throws EFapsException
         {
             final CrosstabBuilder crosstab = DynamicReports.ctab.crosstab();
 
@@ -398,11 +584,11 @@ public abstract class Employee2DocReport_Base
             CurrencyInst selected = null;
             boolean isBase = false;
             if (filterMap.containsKey("currency")) {
-                final CurrencyFilterValue filter = (CurrencyFilterValue) filterMap.get("currency");
-                if (filter.getObject() instanceof Instance && filter.getObject().isValid()) {
-                    selected = CurrencyInst.get(filter.getObject());
-                } else if (filter.getObject() instanceof Instance && "BASE".equals(filter.getObject().getKey())) {
+                final var selectedCurrency = filterMap.get("currency");
+                if ("BASE".equals(selectedCurrency)) {
                     isBase = true;
+                } else  {
+                    selected =  CurrencyInst.get(Instance.get(selectedCurrency.toString()));
                 }
             }
 
@@ -410,24 +596,20 @@ public abstract class Employee2DocReport_Base
                             String.class).setHeaderWidth(150);
             crosstab.addRowGroup(employeeGroup);
 
-            if (filterMap.containsKey("contactGroup")) {
-                if (BooleanUtils.isTrue((Boolean) filterMap.get("contactGroup"))) {
-                    final CrosstabRowGroupBuilder<String> contactGroup = DynamicReports.ctab.rowGroup("contact",
+            if (getFilteredReport().evaluateBooleanFilter("contactGroup")) {
+                final CrosstabRowGroupBuilder<String> contactGroup = DynamicReports.ctab.rowGroup("contact",
                                     String.class).setHeaderWidth(150);
-                    crosstab.addRowGroup(contactGroup);
-                }
+                crosstab.addRowGroup(contactGroup);
             }
 
             final CrosstabRowGroupBuilder<String> rowTypeGroup = DynamicReports.ctab.rowGroup("type", String.class)
                             .setHeaderWidth(150);
             crosstab.addRowGroup(rowTypeGroup);
 
-            if (filterMap.containsKey("docDetails")) {
-                if (BooleanUtils.isTrue((Boolean) filterMap.get("docDetails"))) {
-                    final CrosstabRowGroupBuilder<String> docDetailsGroup = DynamicReports.ctab.rowGroup("docName",
+            if (getFilteredReport().evaluateBooleanFilter("docDetails")) {
+                final CrosstabRowGroupBuilder<String> docDetailsGroup = DynamicReports.ctab.rowGroup("docName",
                                     String.class);
-                    crosstab.addRowGroup(docDetailsGroup);
-                }
+                crosstab.addRowGroup(docDetailsGroup);
             }
 
             if (selected == null) {

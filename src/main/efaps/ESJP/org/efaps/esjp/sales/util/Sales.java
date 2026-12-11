@@ -3350,7 +3350,11 @@ public final class Sales
     public static final PropertiesSysConfAttribute REPORT_EMPLOYEE2DOC = new PropertiesSysConfAttribute()
                     .sysConfUUID(Sales.SYSCONFUUID)
                     .key(Sales.BASE + "report.Employee2DocReport")
-                    .description("Autocomplete Properties 4 Products in Invoice");
+                    .addDefaultValue("Type01", CISales.Invoice.getType().getName())
+                    .addDefaultValue("Type02", CISales.Receipt.getType().getName())
+                    .addDefaultValue("Type03", CISales.CreditNote.getType().getName())
+                    .addDefaultValue("DefaultDateFrom", "firstDayOfMonth")
+                    .description("Configures thhe Employee2DocReport");
 
     /** See description. */
     @EFapsSysConfAttribute
