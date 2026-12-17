@@ -17,39 +17,34 @@
 
 -->
 
-
-
-
 <ui-command xmlns="http://www.efaps.org/xsd"
             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
             xsi:schemaLocation="http://www.efaps.org/xsd http://www.efaps.org/xsd/eFaps_1.0.xsd">
 
-  <uuid>8f7759ca-335c-4e58-9ca7-1579216ada5d</uuid>
-  <file-application>eFapsApp-Sales</file-application>
-  
-
-  <definition>
-    <version-expression>(version==latest)</version-expression>
-    <name>Sales_RecievingTicketMyDesk_Menu_Action_CreateFromDoc</name>
-    <access>
-      <role>Sales_Delivery</role>
-      <role>Sales_Admin</role>
-    </access>
-
-    
-
-    <target>
-      <form>Sales_RecievingTicket_SelectDocForm</form>
-      <command>Sales_RecievingTicketMyDesk_Menu_Action_CreateFromDoc2</command>
-    </target>
-
-    
-
-    <property name="Target">modal</property>
-    <property name="TargetMode">create</property>
-    <property name="WindowHeight">660</property>
-    <property name="WindowWidth">1200</property>
-    <property name="TargetDefaultMenu">none</property>
-    <property name="TargetCmdRevise">true</property>
-  </definition>
+    <uuid>8f7759ca-335c-4e58-9ca7-1579216ada5d</uuid>
+    <file-application>eFapsApp-Sales</file-application>
+    <definition>
+        <version-expression>(version==latest)</version-expression>
+        <name>Sales_RecievingTicketMyDesk_Menu_Action_CreateFromDoc</name>
+        <access>
+            <role>Sales_Delivery</role>
+            <role>Sales_Admin</role>
+        </access>
+        <target>
+            <form>Sales_RecievingTicket_SelectDocForm</form>
+             <trigger program="org.efaps.esjp.admin.access.AccessCheck4UI" method="configCheck"
+                name="Sales_RecievingTicketMyDesk_Menu_Action_CreateFromDoc.UI_ACCESSCHECK" event="UI_ACCESSCHECK">
+                <property name="SystemConfig">c9a1cbc3-fd35-4463-80d2-412422a3802f</property>
+                <property name="AttributeExists01">org.efaps.sales.RecievingTicket.CreateFromOrderOutboundAutoComplete</property>
+                <property name="AttributeExists02">org.efaps.sales.RecievingTicket.CreateFromDeliveryNoteAutoComplete</property>
+            </trigger>
+            <command>Sales_RecievingTicketMyDesk_Menu_Action_CreateFromDoc2</command>
+        </target>
+        <property name="Target">modal</property>
+        <property name="TargetMode">create</property>
+        <property name="WindowHeight">660</property>
+        <property name="WindowWidth">1200</property>
+        <property name="TargetDefaultMenu">none</property>
+        <property name="TargetCmdRevise">true</property>
+    </definition>
 </ui-command>
