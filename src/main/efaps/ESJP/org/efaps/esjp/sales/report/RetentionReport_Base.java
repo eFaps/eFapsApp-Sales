@@ -47,8 +47,6 @@ import org.efaps.esjp.common.jasperreport.datatype.DateTimeDate;
 import org.efaps.esjp.common.jasperreport.datatype.DateTimeMonth;
 import org.efaps.esjp.erp.FilteredReport;
 import org.efaps.esjp.erp.util.ERP.DocTypeConfiguration;
-import org.efaps.esjp.sales.report.RetentionReport_Base.DocumentBean;
-import org.efaps.ui.wicket.models.EmbeddedLink;
 import org.efaps.util.EFapsException;
 import org.joda.time.DateTime;
 import org.slf4j.Logger;
@@ -59,11 +57,9 @@ import net.sf.dynamicreports.report.builder.DynamicReports;
 import net.sf.dynamicreports.report.builder.column.ComponentColumnBuilder;
 import net.sf.dynamicreports.report.builder.column.TextColumnBuilder;
 import net.sf.dynamicreports.report.builder.component.GenericElementBuilder;
-import net.sf.dynamicreports.report.builder.expression.AbstractComplexExpression;
 import net.sf.dynamicreports.report.builder.grid.ColumnTitleGroupBuilder;
 import net.sf.dynamicreports.report.builder.group.ColumnGroupBuilder;
 import net.sf.dynamicreports.report.builder.subtotal.AggregationSubtotalBuilder;
-import net.sf.dynamicreports.report.definition.ReportParameters;
 import net.sf.jasperreports.engine.JRDataSource;
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
 
@@ -205,12 +201,10 @@ public abstract class RetentionReport_Base
 
             final ComparatorChain<DocumentBean> chain = new ComparatorChain<>();
             chain.addComparator((_o1,
-             _o2) -> Integer.valueOf(_o1.getDate().getYear())
-                            .compareTo(_o2.getDate().getYear())
+             _o2) -> Integer.compare(_o1.getDate().getYear(), _o2.getDate().getYear())
             );
             chain.addComparator((_o1,
-             _o2) -> Integer.valueOf(_o1.getDate().getMonthOfYear())
-                            .compareTo(_o2.getDate().getMonthOfYear())
+             _o2) -> Integer.compare(_o1.getDate().getMonthOfYear(), _o2.getDate().getMonthOfYear())
             );
             chain.addComparator(Comparator.comparing(DocumentBean::getContactName)
             );
@@ -356,7 +350,7 @@ public abstract class RetentionReport_Base
 
             final GenericElementBuilder linkElement = DynamicReports.cmp.genericElement(
                             "http://www.efaps.org", "efapslink")
-                            .addParameter(EmbeddedLink.JASPER_PARAMETERKEY, new LinkExpression())
+                   //         .addParameter(EmbeddedLink.JASPER_PARAMETERKEY, new LinkExpression())
                             .setHeight(12).setWidth(25);
             final ComponentColumnBuilder linkColumn = DynamicReports.col.componentColumn(linkElement).setTitle("");
             if (getExType().equals(ExportType.HTML)) {
@@ -413,37 +407,6 @@ public abstract class RetentionReport_Base
             return this.filteredReport;
         }
     }
-
-
-    /**
-     * Expression used to render a link for the UserInterface.
-     */
-    public static class LinkExpression
-        extends AbstractComplexExpression<EmbeddedLink>
-    {
-
-        /**
-         * Needed for serialization.
-         */
-        private static final long serialVersionUID = 1L;
-
-        /**
-         * Costructor.
-         */
-        public LinkExpression()
-        {
-            addExpression(DynamicReports.field("oid", String.class));
-        }
-
-        @Override
-        public EmbeddedLink evaluate(final List<?> _values,
-                                     final ReportParameters _reportParameters)
-        {
-            final String oid = (String) _values.get(0);
-            return EmbeddedLink.getJasperLink(oid);
-        }
-    }
-
 
     /**
      * DataBean.

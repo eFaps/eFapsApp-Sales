@@ -48,7 +48,6 @@ import org.efaps.esjp.ci.CIProducts;
 import org.efaps.esjp.ci.CISales;
 import org.efaps.esjp.common.parameter.ParameterUtil;
 import org.efaps.esjp.common.uitable.MultiPrint;
-import org.efaps.esjp.common.util.InterfaceUtils;
 import org.efaps.esjp.products.Product_Base;
 import org.efaps.esjp.products.util.Products;
 import org.efaps.esjp.products.util.Products.ProductIndividual;
@@ -233,9 +232,7 @@ public abstract class RecievingTicket_Base
         super.add2UpdateMap4Contact(_parameter, _contactInstance, _map);
         if (Sales.RECIEVINGTICKET_FROMORDEROUTBOUNDAC.exists()) {
             final Properties props = Sales.RECIEVINGTICKET_FROMORDEROUTBOUNDAC.get();
-            final QueryBuilder queryBldr = getQueryBldrFromProperties(_parameter, props);
-            InterfaceUtils.appendScript4FieldUpdate(_map, getJS4Doc4Contact(_parameter, _contactInstance,
-                            CIFormSales.Sales_RecievingTicketForm.orderOutbound.name, queryBldr));
+            getQueryBldrFromProperties(_parameter, props);
         }
     }
 

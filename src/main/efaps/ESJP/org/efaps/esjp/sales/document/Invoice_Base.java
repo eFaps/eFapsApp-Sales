@@ -42,7 +42,6 @@ import org.efaps.esjp.ci.CIMsgContacts;
 import org.efaps.esjp.ci.CISales;
 import org.efaps.esjp.common.jasperreport.StandartReport_Base.JasperActivation;
 import org.efaps.esjp.common.tag.Tag;
-import org.efaps.esjp.common.util.InterfaceUtils;
 import org.efaps.esjp.contacts.taxid.Request;
 import org.efaps.esjp.contacts.taxid.TaxIdInfo;
 import org.efaps.esjp.db.InstanceUtils;
@@ -131,14 +130,10 @@ public abstract class Invoice_Base
     {
         super.add2UpdateMap4Contact(_parameter, _contactInstance, _map);
         if (Sales.INVOICE_ACTIVATECONDITION.get()) {
-            InterfaceUtils.appendScript4FieldUpdate(_map, new Channel().getConditionJs(_parameter, _contactInstance,
-                            CISales.ChannelSalesCondition2Contact));
         }
         if (Sales.INVOICE_FROMDELIVERYNOTEAC.exists()) {
             final QueryBuilder queryBldr = new QueryBuilder(CISales.DeliveryNote);
             queryBldr.addWhereAttrEqValue(CISales.DeliveryNote.Status, Status.find(CISales.DeliveryNoteStatus.Open));
-            InterfaceUtils.appendScript4FieldUpdate(_map, getJS4Doc4Contact(_parameter, _contactInstance,
-                            CIFormSales.Sales_InvoiceForm.deliveryNotes.name, queryBldr));
         }
     }
 

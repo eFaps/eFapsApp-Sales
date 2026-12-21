@@ -45,7 +45,6 @@ import org.efaps.esjp.ci.CIContacts;
 import org.efaps.esjp.ci.CIERP;
 import org.efaps.esjp.ci.CISales;
 import org.efaps.esjp.common.uitable.MultiPrint;
-import org.efaps.esjp.common.util.InterfaceUtils;
 import org.efaps.esjp.erp.NumberFormatter;
 import org.efaps.esjp.sales.document.AbstractDocumentSum;
 import org.efaps.esjp.sales.document.AbstractDocumentTax;
@@ -218,12 +217,11 @@ public abstract class EventSchedule_Base
             map.put("rateNetPrice", rateSymbol + getNetPriceFmtStr(rateNetPrice));
             map.put("amount4Schedule", getNetPriceFmtStr(netPrice.subtract(getPaymentDocumentOut4Doc(docInst))));
             map.put("total", getTotalFmtStr(getTotal(_parameter, docInst)));
-            final StringBuilder script = new StringBuilder()
+            new StringBuilder()
                 .append("document.getElementsByName(\"retPerDet\")[").append(selected).append("].innerHTML=\"")
                 .append(StringEscapeUtils.escapeEcmaScript(
                                 AbstractDocumentTax.getSmallTaxField4Doc(_parameter, docInst).toString()))
                 .append("\"");
-            InterfaceUtils.appendScript4FieldUpdate(map, script);
             list.add(map);
             retVal.put(ReturnValues.VALUES, list);
         } else {

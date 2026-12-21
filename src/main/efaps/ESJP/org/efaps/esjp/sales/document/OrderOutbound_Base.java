@@ -37,7 +37,6 @@ import org.efaps.db.QueryBuilder;
 import org.efaps.db.SelectBuilder;
 import org.efaps.db.Update;
 import org.efaps.esjp.ci.CISales;
-import org.efaps.esjp.common.util.InterfaceUtils;
 import org.efaps.esjp.db.InstanceUtils;
 import org.efaps.esjp.sales.Channel;
 import org.efaps.esjp.sales.util.Sales;
@@ -195,9 +194,6 @@ public abstract class OrderOutbound_Base
     {
         super.add2UpdateMap4Contact(_parameter, _contactInstance, _map);
         if (Sales.ORDEROUTBOUND_ACTIVATECONDITION.get()) {
-            InterfaceUtils.appendScript4FieldUpdate(_map,
-                            new Channel().getConditionJs(_parameter, _contactInstance,
-                                            CISales.ChannelPurchaseCondition2Contact));
         }
     }
 

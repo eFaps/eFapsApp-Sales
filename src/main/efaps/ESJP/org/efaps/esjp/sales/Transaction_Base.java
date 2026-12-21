@@ -32,7 +32,6 @@ import java.util.Set;
 import org.efaps.admin.datamodel.Status;
 import org.efaps.admin.datamodel.Type;
 import org.efaps.admin.datamodel.ui.IUIValue;
-import org.efaps.admin.dbproperty.DBProperties;
 import org.efaps.admin.event.Parameter;
 import org.efaps.admin.event.Parameter.ParameterValues;
 import org.efaps.admin.event.Return;
@@ -64,7 +63,6 @@ import org.efaps.esjp.sales.payment.AbstractPaymentDocument;
 import org.efaps.esjp.sales.payment.DocumentUpdate;
 import org.efaps.esjp.sales.payment.TransferDocument;
 import org.efaps.esjp.sales.util.Sales;
-import org.efaps.esjp.ui.html.Table;
 import org.efaps.util.EFapsException;
 import org.joda.time.DateTime;
 import org.slf4j.Logger;
@@ -637,27 +635,11 @@ public abstract class Transaction_Base
         throws EFapsException
     {
         final Return ret = new Return();
-        final String amountName =  getProperty(_parameter, "AmountName");
-        final String currencyName =  getProperty(_parameter, "CurrencyName");
-        final String costName =  getProperty(_parameter, "CostName");
-        final String currencyId =  getProperty(_parameter, "CurrencyId");
+        getProperty(_parameter, "AmountName");
+        getProperty(_parameter, "CurrencyName");
+        getProperty(_parameter, "CostName");
+        getProperty(_parameter, "CurrencyId");
 
-        final Table table = new Table()
-                .addRow()
-                .addHeaderColumn(DBProperties.getProperty("org.efaps.esjp.sales.Transaction.Amount"))
-                .addHeaderColumn(DBProperties.getProperty("org.efaps.esjp.sales.Transaction.Currency"))
-                .addHeaderColumn(DBProperties.getProperty("org.efaps.esjp.sales.Transaction.Cost"))
-                .addRow()
-                .addColumn(new StringBuilder().append("<input type=\"text\" size=\"6\" name=\"")
-                                .append(amountName).append("\"/>"))
-                .addColumn(new StringBuilder().append("<input type=\"text\" size=\"6\" name=\"")
-                                .append(currencyName)
-                                .append("\" value=\"\"").append(" readonly=\"readonly\" ").append("\"/>")
-                                .append("<input type=\"hidden\" name=\"").append(currencyId)
-                                .append("\" value=\"\"").append("\"/>"))
-                .addColumn(new StringBuilder().append("<input type=\"text\" size=\"6\" name=\"")
-                                .append(costName).append("\"/>"));
-        ret.put(ReturnValues.SNIPLETT, table.toHtml());
         return ret;
     }
 

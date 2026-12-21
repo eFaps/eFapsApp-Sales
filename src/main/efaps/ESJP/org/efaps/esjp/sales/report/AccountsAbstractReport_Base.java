@@ -80,7 +80,6 @@ import org.efaps.esjp.ui.rest.dto.OptionDto;
 import org.efaps.esjp.ui.rest.dto.ValueDto;
 import org.efaps.esjp.ui.rest.dto.ValueDto.Builder;
 import org.efaps.esjp.ui.rest.dto.ValueType;
-import org.efaps.ui.wicket.models.EmbeddedLink;
 import org.efaps.util.EFapsException;
 import org.efaps.util.OIDUtil;
 import org.efaps.util.cache.CacheReloadException;
@@ -1127,7 +1126,7 @@ public abstract class AccountsAbstractReport_Base
                 if (!isRest()) {
                     final GenericElementBuilder linkElement = DynamicReports.cmp.genericElement(
                                     "http://www.efaps.org", "efapslink")
-                                    .addParameter(EmbeddedLink.JASPER_PARAMETERKEY, new LinkExpression("docOID"))
+                           //         .addParameter(EmbeddedLink.JASPER_PARAMETERKEY, new LinkExpression("docOID"))
                                     .setHeight(12).setWidth(25);
 
                     linkColumn = DynamicReports.col.componentColumn(linkElement).setTitle("");

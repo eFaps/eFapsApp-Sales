@@ -61,7 +61,6 @@ import org.efaps.esjp.ci.CISales;
 import org.efaps.esjp.ci.CITableSales;
 import org.efaps.esjp.common.parameter.ParameterUtil;
 import org.efaps.esjp.common.uitable.MultiPrint;
-import org.efaps.esjp.common.util.InterfaceUtils;
 import org.efaps.esjp.db.InstanceUtils;
 import org.efaps.esjp.erp.AbstractWarning;
 import org.efaps.esjp.erp.CommonDocument;
@@ -115,7 +114,6 @@ public abstract class Swap_Base
 
         final QueryBuilder queryBldr = getQueryBldr4Documents(_parameter);
 
-        InterfaceUtils.addMaxResult2QueryBuilder4AutoComplete(_parameter, queryBldr);
         queryBldr.addWhereAttrMatchValue(CISales.DocumentSumAbstract.Name, req + "*").setIgnoreCase(true);
 
         final String key = containsProperty(_parameter, "Key") ? getProperty(_parameter, "Key") : "OID";

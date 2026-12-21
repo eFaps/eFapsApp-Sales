@@ -48,8 +48,6 @@ import org.efaps.esjp.ci.CIERP;
 import org.efaps.esjp.ci.CIFormSales;
 import org.efaps.esjp.ci.CISales;
 import org.efaps.esjp.common.parameter.ParameterUtil;
-import org.efaps.esjp.common.util.InterfaceUtils;
-import org.efaps.esjp.common.util.InterfaceUtils_Base.DojoLibs;
 import org.efaps.esjp.contacts.Contacts;
 import org.efaps.esjp.db.InstanceUtils;
 import org.efaps.esjp.erp.AbstractWarning;
@@ -451,23 +449,13 @@ public abstract class PettyCashReceipt_Base
             map.put(CIFormSales.Sales_PettyCashReceiptForm.name4create.name, "");
             map.put(CIFormSales.Sales_PettyCashReceiptForm.contactData.name, "");
             map.put(CIFormSales.Sales_PettyCashReceiptForm.contact.name, new String[] { "", "" });
-            InterfaceUtils.appendScript4FieldUpdate(map, getSetFieldReadOnlyScript(_parameter,
-                        CIFormSales.Sales_PettyCashReceiptForm.contact.name,
-                        CIFormSales.Sales_PettyCashReceiptForm.name4create.name));
-            final StringBuilder js = new StringBuilder().append("query(\".eFapsPickerLink\").forEach(function(node) {")
+            new StringBuilder().append("query(\".eFapsPickerLink\").forEach(function(node) {")
                             .append("node.style.display='none';")
                             .append("});");
-            InterfaceUtils.appendScript4FieldUpdate(map,
-                            InterfaceUtils.wrapInDojoRequire(_parameter, js, DojoLibs.QUERY));
         } else {
-            InterfaceUtils.appendScript4FieldUpdate(map, getSetFieldReadOnlyScript(_parameter,
-                            null, false, CIFormSales.Sales_PettyCashReceiptForm.contact.name,
-                            CIFormSales.Sales_PettyCashReceiptForm.name4create.name));
-            final StringBuilder js = new StringBuilder().append("query(\".eFapsPickerLink\").forEach(function(node) {")
+            new StringBuilder().append("query(\".eFapsPickerLink\").forEach(function(node) {")
                             .append("node.style.display='';")
                             .append("});");
-            InterfaceUtils.appendScript4FieldUpdate(map,
-                            InterfaceUtils.wrapInDojoRequire(_parameter, js, DojoLibs.QUERY));
         }
         retVal.put(ReturnValues.VALUES, list);
         return retVal;
@@ -513,14 +501,9 @@ public abstract class PettyCashReceipt_Base
         throws EFapsException
     {
         final Return ret = new Return();
-        final StringBuilder js = new StringBuilder().append("query(\".eFapsPickerLink\").forEach(function(node) {")
+        new StringBuilder().append("query(\".eFapsPickerLink\").forEach(function(node) {")
                         .append("node.style.display='none';")
                         .append("});");
-        final StringBuilder bldr = InterfaceUtils.wrapInDojoRequire(_parameter, js, DojoLibs.QUERY)
-                        .append(getSetFieldReadOnlyScript(_parameter,
-                                        CIFormSales.Sales_PettyCashReceiptForm.contact.name,
-                                        CIFormSales.Sales_PettyCashReceiptForm.name4create.name));
-        ret.put(ReturnValues.SNIPLETT, InterfaceUtils.wrappInScriptTag(_parameter, bldr, true, 1500));
         return ret;
     }
 
@@ -586,7 +569,6 @@ public abstract class PettyCashReceipt_Base
                 }
             }
         }
-        ret.put(ReturnValues.SNIPLETT, InterfaceUtils.wrappInScriptTag(_parameter, js, true, 1500).toString());
         return ret;
     }
 

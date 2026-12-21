@@ -49,7 +49,6 @@ import org.efaps.esjp.ci.CISales;
 import org.efaps.esjp.common.parameter.ParameterUtil;
 import org.efaps.esjp.common.uiform.Field;
 import org.efaps.esjp.common.uitable.MultiPrint;
-import org.efaps.esjp.common.util.InterfaceUtils;
 import org.efaps.esjp.erp.AbstractWarning;
 import org.efaps.esjp.erp.Currency;
 import org.efaps.esjp.erp.IWarning;
@@ -408,26 +407,17 @@ public abstract class IncomingInvoice_Base
         super.add2UpdateMap4Contact(_parameter, _contactInstance, _map);
         if (Sales.INCOMINGINVOICE_FROMORDEROUTBOUND.get()) {
             final Properties props = Sales.INCOMINGINVOICE_FROMORDEROUTBOUNDAC.get();
-            final QueryBuilder queryBldr = getQueryBldrFromProperties(_parameter, props);
-            InterfaceUtils.appendScript4FieldUpdate(_map, getJS4Doc4Contact(_parameter, _contactInstance,
-                            CIFormSales.Sales_IncomingInvoiceForm.orderOutbounds.name, queryBldr));
+            getQueryBldrFromProperties(_parameter, props);
         }
         if (Sales.INCOMINGINVOICE_FROMSERVORDEROUTBOUND.get()) {
             final Properties props = Sales.INCOMINGINVOICE_FROMSERVORDEROUTBOUNDAC.get();
-            final QueryBuilder queryBldr = getQueryBldrFromProperties(_parameter, props);
-            InterfaceUtils.appendScript4FieldUpdate(_map, getJS4Doc4Contact(_parameter, _contactInstance,
-                            CIFormSales.Sales_IncomingInvoiceForm.serviceOrderOutbounds.name, queryBldr));
+            getQueryBldrFromProperties(_parameter, props);
         }
         if (Sales.INCOMINGINVOICE_FROMRECIEVINGTICKET.get()) {
             final Properties props = Sales.INCOMINGINVOICE_FROMRECIEVINGTICKETAC.get();
-            final QueryBuilder queryBldr = getQueryBldrFromProperties(_parameter, props);
-            InterfaceUtils.appendScript4FieldUpdate(_map, getJS4Doc4Contact(_parameter, _contactInstance,
-                            CIFormSales.Sales_IncomingInvoiceForm.recievingTickets.name, queryBldr));
+            getQueryBldrFromProperties(_parameter, props);
         }
         if (Sales.INCOMINGINVOICE_ACTIVATECONDITION.get()) {
-            InterfaceUtils.appendScript4FieldUpdate(_map,
-                            new Channel().getConditionJs(_parameter, _contactInstance,
-                                            CISales.ChannelPurchaseCondition2Contact));
         }
     }
 

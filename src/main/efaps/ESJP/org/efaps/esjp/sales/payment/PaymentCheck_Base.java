@@ -42,7 +42,6 @@ import org.efaps.esjp.ci.CIContacts;
 import org.efaps.esjp.ci.CIFormSales;
 import org.efaps.esjp.ci.CISales;
 import org.efaps.esjp.common.parameter.ParameterUtil;
-import org.efaps.esjp.common.util.InterfaceUtils;
 import org.efaps.esjp.contacts.Contacts;
 import org.efaps.esjp.erp.NumberFormatter;
 import org.efaps.esjp.sales.util.Sales;
@@ -340,7 +339,6 @@ public abstract class PaymentCheck_Base
             js.append(getTableRemoveScript(_parameter, CIFormSales.Sales_PaymentCheckForm.paymentTable.name))
                 .append(getTableAddNewRowsScript(_parameter, CIFormSales.Sales_PaymentCheckForm.paymentTable.name,
                                 values, null));
-            retVal.put(ReturnValues.SNIPLETT, InterfaceUtils.wrappInScriptTag(_parameter, js, true, 1500));
         }
         return retVal;
     }

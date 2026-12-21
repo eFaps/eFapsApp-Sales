@@ -29,7 +29,6 @@ import org.efaps.db.QueryBuilder;
 import org.efaps.db.SelectBuilder;
 import org.efaps.db.Update;
 import org.efaps.esjp.ci.CISales;
-import org.efaps.esjp.common.util.InterfaceUtils;
 import org.efaps.esjp.db.InstanceUtils;
 import org.efaps.util.EFapsException;
 import org.joda.time.DateTime;
@@ -101,10 +100,8 @@ public abstract class Installment_Base
         final SelectBuilder selContactInst = SelectBuilder.get().linkto(CISales.DocumentAbstract.Contact).instance();
         print.addSelect(selContactInst);
         print.execute();
-        final Instance contactInst = print.getSelect(selContactInst);
+        print.getSelect(selContactInst);
 
-        retVal.put(ReturnValues.SNIPLETT, InterfaceUtils.wrappInScriptTag(_parameter, add2JavaScript4DocumentContact(
-                        _parameter, null, contactInst), true, 1500));
         return retVal;
     }
 

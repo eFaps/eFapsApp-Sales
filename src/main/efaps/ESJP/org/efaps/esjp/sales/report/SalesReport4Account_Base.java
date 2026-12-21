@@ -62,7 +62,6 @@ import org.efaps.esjp.sales.Swap_Base.SwapInfo;
 import org.efaps.esjp.sales.payment.DocPaymentInfo;
 import org.efaps.esjp.sales.report.SalesReport4Account.DynReport4Account;
 import org.efaps.esjp.sales.util.Sales;
-import org.efaps.ui.wicket.models.EmbeddedLink;
 import org.efaps.util.EFapsException;
 import org.joda.time.DateTime;
 import org.slf4j.Logger;
@@ -869,7 +868,7 @@ public abstract class SalesReport4Account_Base
 
                 final GenericElementBuilder linkElement = DynamicReports.cmp.genericElement(
                                 "http://www.efaps.org", "efapslink")
-                                .addParameter(EmbeddedLink.JASPER_PARAMETERKEY, new LinkExpression("docOID"))
+               //                 .addParameter(EmbeddedLink.JASPER_PARAMETERKEY, new LinkExpression("docOID"))
                                 .setHeight(12).setWidth(25);
 
                 final ComponentColumnBuilder linkColumn = DynamicReports.col.componentColumn(linkElement).setTitle("");

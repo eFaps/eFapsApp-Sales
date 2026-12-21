@@ -53,20 +53,14 @@ import org.efaps.esjp.ci.CIFormSales;
 import org.efaps.esjp.ci.CIProducts;
 import org.efaps.esjp.ci.CISales;
 import org.efaps.esjp.common.parameter.ParameterUtil;
-import org.efaps.esjp.common.util.InterfaceUtils;
-import org.efaps.esjp.common.util.InterfaceUtils_Base.DojoLibs;
 import org.efaps.esjp.db.InstanceUtils;
 import org.efaps.esjp.erp.NumberFormatter;
-import org.efaps.esjp.products.Inventory;
-import org.efaps.esjp.products.Inventory_Base.InventoryBean;
 import org.efaps.esjp.products.Product;
 import org.efaps.esjp.products.Transaction_Base;
 import org.efaps.esjp.products.util.Products;
 import org.efaps.esjp.products.util.Products.ProductIndividual;
 import org.efaps.esjp.sales.util.Sales;
-import org.efaps.esjp.ui.html.Table;
 import org.efaps.util.EFapsException;
-import org.efaps.util.RandomUtil;
 import org.joda.time.DateTime;
 
 /**
@@ -245,14 +239,12 @@ public abstract class TransactionDocument_Base
         final Map<String, Object> map = new HashMap<>();
         list.add(map);
 
-        final StringBuilder js = new StringBuilder()
+        new StringBuilder()
                         .append(" html.set(dom.byId(\"positionInfoTable\"),\"")
                         .append(StringEscapeUtils.escapeEcmaScript(getPositionInfoSnipplet(_parameter,
                                         docInst, storageInst).toString()))
                         .append("\");");
 
-        InterfaceUtils.appendScript4FieldUpdate(map,
-                        InterfaceUtils.wrapInDojoRequire(_parameter, js, DojoLibs.DOM, DojoLibs.HTML));
         ret.put(ReturnValues.VALUES, list);
         return ret;
     }
@@ -287,8 +279,9 @@ public abstract class TransactionDocument_Base
     public Return getProducts4DocShadowInFieldValue(final Parameter _parameter)
         throws EFapsException
     {
-        final Instance docInst = _parameter.getCallInstance();
+        _parameter.getCallInstance();
         final Return ret = new Return();
+  /**
         final Table table = new Table();
 
         final List<Position> positions = getPositions4Document(_parameter, docInst);
@@ -336,7 +329,7 @@ public abstract class TransactionDocument_Base
             }
         }
 
-        ret.put(ReturnValues.SNIPLETT, table.toHtml());
+        ret.put(ReturnValues.SNIPLETT, table.toHtml());**/
         return ret;
     }
 
@@ -375,6 +368,7 @@ public abstract class TransactionDocument_Base
                                                 final Instance _storageInst)
         throws EFapsException
     {
+      /**
         final Table table = new Table();
         final PrintQuery docPrint = new PrintQuery(_docInst);
         docPrint.addAttribute(CIERP.DocumentAbstract.Date);
@@ -473,7 +467,8 @@ public abstract class TransactionDocument_Base
                     .addColumn(stockHtml);
             }
         }
-        return table.toHtml();
+        return table.toHtml();**/
+        return null;
     }
 
     protected List<Instance> getIndividuals(final Instance _prodInst) throws EFapsException {
@@ -505,7 +500,7 @@ public abstract class TransactionDocument_Base
         if (Products.ACTIVATEINDIVIDUAL.get()) {
             final List<Position> replacement = new ArrayList<>();
             final Map<Instance, Set<IndividualWithQuantity>> map = getProduct2IndividualMap(_parameter);
-            for (Position pos : ret) {
+            for (final Position pos : ret) {
                 final PrintQuery print = new PrintQuery(pos.getProdInstance());
                 print.addAttribute(CIProducts.ProductAbstract.Individual);
                 print.execute();

@@ -65,8 +65,6 @@ import org.efaps.esjp.ci.CISales;
 import org.efaps.esjp.ci.CITableSales;
 import org.efaps.esjp.common.uiform.Edit;
 import org.efaps.esjp.common.uiform.Field;
-import org.efaps.esjp.common.util.InterfaceUtils;
-import org.efaps.esjp.common.util.InterfaceUtils_Base.DojoLibs;
 import org.efaps.esjp.db.InstanceUtils;
 import org.efaps.esjp.erp.NumberFormatter;
 import org.efaps.esjp.products.Batch;
@@ -557,7 +555,6 @@ public abstract class AbstractProductDocument_Base
                 .append("node.value=\"").append(storage.getOid()).append("\";")
                 .append("});")
                 .append("});");
-            InterfaceUtils.appendScript4FieldUpdate(map, js.toString());
         }
         final Return retVal = new Return();
         retVal.put(ReturnValues.VALUES, list);
@@ -704,8 +701,6 @@ public abstract class AbstractProductDocument_Base
             if (InstanceUtils.isValid(storInst)) {
                 map.put(CITableSales.Sales_DeliveryNotePositionTable.quantityInStock.name,
                                 getStock4ProductInStorage(parameter, prodInst, storInst));
-                InterfaceUtils.appendScript4FieldUpdate(map, getAlternateIndividualJS(parameter, selected,
-                                prodInst, storInst));
             }
             add2UpdateField4Product(parameter, map, prodInst);
             list.add(map);
@@ -743,10 +738,6 @@ public abstract class AbstractProductDocument_Base
         throws EFapsException
     {
         final Return retVal = new Return();
-        retVal.put(ReturnValues.SNIPLETT,
-                        InterfaceUtils.wrappInScriptTag(_parameter, getJavaScript4SelectDoc(_parameter)
-                                        + getJavaScript4Doc(_parameter) + getJavaScript4SelectedItems(_parameter),
-                                        true, 1500));
         return retVal;
     }
 
@@ -963,9 +954,6 @@ public abstract class AbstractProductDocument_Base
                 .append(" });\n");
         }
         if (add) {
-            ret = InterfaceUtils.wrapInDojoRequire(_parameter, ret, DojoLibs.ON, DojoLibs.DOMCONSTRUCT, DojoLibs.QUERY,
-                        DojoLibs.TOOLTIPDIALOG, DojoLibs.POPUP, DojoLibs.DOMSTYLE, DojoLibs.DOMCLASS,
-                        DojoLibs.NLTRAVERSE, DojoLibs.REGISTRY);
         } else {
             ret = new StringBuilder()
                 .append("var nl = query('.field[name=\\'quantityInStock\\']');\n")
@@ -974,7 +962,6 @@ public abstract class AbstractProductDocument_Base
                 .append("var oH = nl[").append(_selected).append("].outerHTML;")
                 .append("var n = domConstruct.place(oH, nl[").append(_selected).append("], 'replace');\n")
                 .append("}\n");
-            ret = InterfaceUtils.wrapInDojoRequire(_parameter, ret, DojoLibs.DOMCONSTRUCT, DojoLibs.QUERY);
         }
         return ret;
     }
@@ -1067,9 +1054,8 @@ public abstract class AbstractProductDocument_Base
                 tmpPos.setQuantity(currentQty);
                 complete = true;
                 break;
-            } else {
-                currentQty = currentQty.subtract(tmpPos.getQuantity());
             }
+            currentQty = currentQty.subtract(tmpPos.getQuantity());
         }
         if (!complete && currentQty.compareTo(BigDecimal.ZERO) > 0) {
             // to be able to serialize, ensure that the document is not set
@@ -1510,9 +1496,6 @@ public abstract class AbstractProductDocument_Base
                      .append("}")
                  .append("});\n")
              .append("});\n");
-        retVal.put(ReturnValues.SNIPLETT, InterfaceUtils.wrappInScriptTag(_parameter,
-                        InterfaceUtils.wrapInDojoRequire(_parameter, js,
-                                        DojoLibs.TOPIC, DojoLibs.QUERY), true, 0).toString());
         return retVal;
     }
 

@@ -18,7 +18,6 @@ package org.efaps.esjp.sales.report;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,7 +40,6 @@ import org.efaps.esjp.products.Cost_Base.CostBean;
 import org.efaps.esjp.products.Inventory;
 import org.efaps.esjp.products.Inventory_Base.InventoryBean;
 import org.efaps.esjp.products.reports.InventoryReport;
-import org.efaps.ui.wicket.models.EmbeddedLink;
 import org.efaps.util.EFapsException;
 import org.joda.time.DateTime;
 import org.slf4j.Logger;
@@ -52,8 +50,6 @@ import net.sf.dynamicreports.report.builder.DynamicReports;
 import net.sf.dynamicreports.report.builder.column.ComponentColumnBuilder;
 import net.sf.dynamicreports.report.builder.column.TextColumnBuilder;
 import net.sf.dynamicreports.report.builder.component.GenericElementBuilder;
-import net.sf.dynamicreports.report.builder.expression.AbstractComplexExpression;
-import net.sf.dynamicreports.report.definition.ReportParameters;
 
 /**
  * TODO comment!
@@ -154,7 +150,7 @@ public abstract class InventoryReport_Base
                 if (getExType().equals(ExportType.HTML)) {
                     final GenericElementBuilder linkElement = DynamicReports.cmp.genericElement(
                                     "http://www.efaps.org", "efapslink")
-                                    .addParameter(EmbeddedLink.JASPER_PARAMETERKEY, new DocLinkExpression())
+                                   // .addParameter(EmbeddedLink.JASPER_PARAMETERKEY, new DocLinkExpression())
                                     .setHeight(12).setWidth(25);
                     final ComponentColumnBuilder linkColumn = DynamicReports.col.componentColumn(linkElement)
                                     .setTitle("");
@@ -266,7 +262,7 @@ public abstract class InventoryReport_Base
         {
             DateTime ret = null;
             if (getCostBean() != null && getCostBean() instanceof SalesCostBean) {
-                ret = ((SalesCostBean) getCostBean()).getDate();
+                ret = getCostBean().getDate();
             }
             return ret;
         }
@@ -344,16 +340,8 @@ public abstract class InventoryReport_Base
                     bean.setDocCreated(multi.<DateTime>getSelect(selDocCreate));
                     beans.add(bean);
                 }
-                Collections.sort(beans, new Comparator<SalesCostBean>()
-                {
-
-                    @Override
-                    public int compare(final SalesCostBean _arg0,
-                                       final SalesCostBean _arg1)
-                    {
-                        return _arg1.getDate().compareTo(_arg0.getDate());
-                    }
-                });
+                Collections.sort(beans, (_arg0,
+                 _arg1) -> _arg1.getDate().compareTo(_arg0.getDate()));
                 for (final SalesCostBean bean : beans) {
                     if (!ret.containsKey(bean.getProductInstance())) {
                         ret.put(bean.getProductInstance(), bean);
@@ -461,32 +449,5 @@ public abstract class InventoryReport_Base
         }
     }
 
-    /**
-     * Expression used to render a link for the UserInterface.
-     */
-    public static class DocLinkExpression
-        extends AbstractComplexExpression<EmbeddedLink>
-    {
 
-        /**
-         * Needed for serialization.
-         */
-        private static final long serialVersionUID = 1L;
-
-        /**
-         * Costructor.
-         */
-        public DocLinkExpression()
-        {
-            addExpression(DynamicReports.field("docOID", String.class));
-        }
-
-        @Override
-        public EmbeddedLink evaluate(final List<?> _values,
-                                     final ReportParameters _reportParameters)
-        {
-            final String oid = (String) _values.get(0);
-            return EmbeddedLink.getJasperLink(oid);
-        }
-    }
 }

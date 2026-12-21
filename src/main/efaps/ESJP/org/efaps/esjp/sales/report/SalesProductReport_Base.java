@@ -83,7 +83,6 @@ import org.efaps.esjp.ui.rest.dto.OptionDto;
 import org.efaps.esjp.ui.rest.dto.ValueDto;
 import org.efaps.esjp.ui.rest.dto.ValueDto.Builder;
 import org.efaps.esjp.ui.rest.dto.ValueType;
-import org.efaps.ui.wicket.models.EmbeddedLink;
 import org.efaps.util.EFapsException;
 import org.joda.time.DateTime;
 import org.slf4j.Logger;
@@ -761,14 +760,12 @@ public abstract class SalesProductReport_Base
                         break;
                     case MONTHLY:
                         comparator.addComparator((_arg0,
-                                                  _arg1) -> Integer.valueOf(_arg0.getDocDate().getMonthOfYear())
-                                                                  .compareTo(_arg1.getDocDate().getMonthOfYear()));
+                                                  _arg1) -> Integer.compare(_arg0.getDocDate().getMonthOfYear(), _arg1.getDocDate().getMonthOfYear()));
                         break;
                     case YEARLY:
                         comparator.addComparator((_arg0,
-                                                  _arg1) -> Integer.valueOf(_arg0.getDocDate().getYear())
-                                                                  .compareTo(_arg1
-                                                                                  .getDocDate().getYear()));
+                                                  _arg1) -> Integer.compare(_arg0.getDocDate().getYear(), _arg1
+                                                                  .getDocDate().getYear()));
                         break;
                     case CONTACT:
                         comparator.addComparator(Comparator.comparing(DataBean::getContact));
@@ -1146,7 +1143,7 @@ public abstract class SalesProductReport_Base
             if (!isRest()) {
                 final GenericElementBuilder linkElement = DynamicReports.cmp.genericElement("http://www.efaps.org",
                                 "efapslink")
-                                .addParameter(EmbeddedLink.JASPER_PARAMETERKEY, new LinkExpression("docOID"))
+                     //           .addParameter(EmbeddedLink.JASPER_PARAMETERKEY, new LinkExpression("docOID"))
                                 .setHeight(12).setWidth(25);
                 linkColumn = DynamicReports.col.componentColumn(linkElement).setTitle("");
                 Collections.addAll(columns, linkColumn);

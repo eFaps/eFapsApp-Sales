@@ -71,7 +71,6 @@ import org.efaps.esjp.ci.CIProducts;
 import org.efaps.esjp.ci.CISales;
 import org.efaps.esjp.common.datetime.JodaTimeUtils;
 import org.efaps.esjp.common.uisearch.Search;
-import org.efaps.esjp.common.util.InterfaceUtils;
 import org.efaps.esjp.db.InstanceUtils;
 import org.efaps.esjp.erp.Currency;
 import org.efaps.esjp.erp.CurrencyInst;
@@ -629,7 +628,6 @@ public abstract class AbstractDocumentSum_Base
             final StringBuilder js = new StringBuilder();
             js.append(getTaxesScript(_parameter,
                             new TaxesAttribute().getUI4ReadOnly(getRateTaxes(_parameter, _calcList, null))));
-            InterfaceUtils.appendScript4FieldUpdate(_map, js);
             if (Sales.PERCEPTIONCERTIFICATEACTIVATE.get()) {
                 _map.put("perceptionTotal", getPerceptionTotalFmtStr(_parameter, _calcList));
             }
@@ -807,8 +805,7 @@ public abstract class AbstractDocumentSum_Base
                                                     final List<Instance> _instances)
         throws EFapsException
     {
-        return super.getJavaScript4Positions(_parameter, _instances).append(
-                        InterfaceUtils.wrappInScriptTag(_parameter, "executeCalculator();\n", false, 2000));
+        return super.getJavaScript4Positions(_parameter, _instances);
     }
 
     @Override
@@ -816,8 +813,7 @@ public abstract class AbstractDocumentSum_Base
                                                     final Instance _instance)
         throws EFapsException
     {
-        return super.getJavaScript4Positions(_parameter, _instance).append(
-                        InterfaceUtils.wrappInScriptTag(_parameter, "executeCalculator();\n", false, 2000));
+        return super.getJavaScript4Positions(_parameter, _instance);
     }
 
     /**
@@ -2121,7 +2117,8 @@ public abstract class AbstractDocumentSum_Base
                         validate = false;
                         html.append(getString4ReturnInvalidate(child));
                         break;
-                    } else if (child.getType().equals(CISales.IncomingInvoice.getType())
+                    }
+                    if (child.getType().equals(CISales.IncomingInvoice.getType())
                                     && check4Relation(CISales.IncomingPerceptionCertificate2IncomingInvoice.uuid,
                                                     child).next()) {
                         validate = false;

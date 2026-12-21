@@ -32,7 +32,6 @@ import org.efaps.db.Instance;
 import org.efaps.db.QueryBuilder;
 import org.efaps.esjp.ci.CIFormSales;
 import org.efaps.esjp.ci.CISales;
-import org.efaps.esjp.common.util.InterfaceUtils;
 import org.efaps.esjp.sales.util.Sales;
 import org.efaps.util.EFapsException;
 
@@ -140,10 +139,8 @@ public abstract class OrderInbound_Base
         super.add2UpdateMap4Contact(_parameter, _contactInstance, _map);
 
         if (Sales.ORDERINBOUND_FROMQUOTATIONAC.exists()) {
-            final QueryBuilder queryBldr = getQueryBldrFromProperties(_parameter,
+            getQueryBldrFromProperties(_parameter,
                             Sales.ORDERINBOUND_FROMQUOTATIONAC.get());
-            InterfaceUtils.appendScript4FieldUpdate(_map, getJS4Doc4Contact(_parameter, _contactInstance,
-                            CIFormSales.Sales_OrderInboundForm.quotation.name, queryBldr));
         }
     }
 

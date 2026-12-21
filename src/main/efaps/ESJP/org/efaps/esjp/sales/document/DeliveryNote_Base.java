@@ -57,7 +57,6 @@ import org.efaps.esjp.ci.CIFormSales;
 import org.efaps.esjp.ci.CIProducts;
 import org.efaps.esjp.ci.CISales;
 import org.efaps.esjp.common.uiform.Field_Base.DropDownPosition;
-import org.efaps.esjp.common.util.InterfaceUtils;
 import org.efaps.esjp.contacts.Contacts;
 import org.efaps.esjp.db.InstanceUtils;
 import org.efaps.esjp.erp.Revision;
@@ -547,28 +546,25 @@ public abstract class DeliveryNote_Base
         // if departurePoint is an instance --> use instances also
         final String departurePoint = parameter.getParameterValue(CIFormSales.Sales_DeliveryNoteForm.departurePoint.name);
         if (Instance.get(departurePoint).isValid()) {
-            InterfaceUtils.appendScript4FieldUpdate(_map, getArrivalPointScript(_contactInstance, address));
+
         } else {
             _map.put(CIFormSales.Sales_DeliveryNoteForm.arrivalPoint.name, address);
         }
 
         if (Sales.DELIVERYNOTE_FROMINVOICEAC.exists()) {
-            final QueryBuilder queryBldr = getQueryBldrFromProperties(parameter,
+            getQueryBldrFromProperties(parameter,
                             Sales.DELIVERYNOTE_FROMINVOICEAC.get());
-            InterfaceUtils.appendScript4FieldUpdate(_map, getJS4Doc4Contact(parameter, _contactInstance,
-                            CIFormSales.Sales_DeliveryNoteForm.invoice.name, queryBldr));
+
         }
         if (Sales.DELIVERYNOTE_FROMRECEIPTAC.exists()) {
-            final QueryBuilder queryBldr = getQueryBldrFromProperties(parameter,
+            getQueryBldrFromProperties(parameter,
                             Sales.DELIVERYNOTE_FROMRECEIPTAC.get());
-            InterfaceUtils.appendScript4FieldUpdate(_map, getJS4Doc4Contact(parameter, _contactInstance,
-                            CIFormSales.Sales_DeliveryNoteForm.receipt.name, queryBldr));
+
         }
         if (Sales.DELIVERYNOTE_FROMORINAC.exists()) {
-            final QueryBuilder queryBldr = getQueryBldrFromProperties(parameter,
+            getQueryBldrFromProperties(parameter,
                             Sales.DELIVERYNOTE_FROMORINAC.get());
-            InterfaceUtils.appendScript4FieldUpdate(_map, getJS4Doc4Contact(parameter, _contactInstance,
-                            CIFormSales.Sales_DeliveryNoteForm.orderInbound.name, queryBldr));
+
         }
     }
 
@@ -713,9 +709,7 @@ public abstract class DeliveryNote_Base
                                             .getAttribute(CIContacts.AttributeAbstractClassCarrier.Registration));
                         }
                         if (!carrierValueLabels.isEmpty()) {
-                            InterfaceUtils.appendScript4FieldUpdate(_map,
-                                            getSetFieldValue(CIFormSales.Sales_DeliveryNoteForm.vehicleLink.name, true,
-                                                            carrierDefaultOid, carrierValueLabels.toArray(new String[carrierValueLabels.size()])));
+
                         }
                         //DriverSet 09ee80a0-e8c0-41d2-b272-c30a32733fea
                         final QueryBuilder driverQueryBldr = new QueryBuilder(
@@ -738,9 +732,7 @@ public abstract class DeliveryNote_Base
                                             .getAttribute(CIContacts.AttributeAbstractClassCarrierDriver.Name));
                         }
                         if (!driverValueLabels.isEmpty()) {
-                            InterfaceUtils.appendScript4FieldUpdate(_map,
-                                            getSetFieldValue(CIFormSales.Sales_DeliveryNoteForm.driverLink.name, true,
-                                                            driverDefaultOid, driverValueLabels.toArray(new String[carrierValueLabels.size()])));
+
                         }
                     }
                 } else {

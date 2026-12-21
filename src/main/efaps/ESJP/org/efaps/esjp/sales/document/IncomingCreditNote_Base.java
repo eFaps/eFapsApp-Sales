@@ -41,7 +41,6 @@ import org.efaps.db.SelectBuilder;
 import org.efaps.esjp.ci.CIContacts;
 import org.efaps.esjp.ci.CIERP;
 import org.efaps.esjp.ci.CISales;
-import org.efaps.esjp.common.util.InterfaceUtils;
 import org.efaps.esjp.contacts.Contacts;
 import org.efaps.esjp.db.InstanceUtils;
 import org.efaps.esjp.sales.util.Sales;
@@ -285,7 +284,7 @@ public abstract class IncomingCreditNote_Base
 
             js.append(getSetFieldValue(0, "contact", contactInst.getOid(), contactName)).append("\n")
                 .append(getSetFieldValue(0, "contactData", contactData)).append("\n");
-            InterfaceUtils.appendScript4FieldUpdate(map, js.toString());
+
             ret.add(map);
         } else {
             ret = super.updateFields4Doc(_parameter);

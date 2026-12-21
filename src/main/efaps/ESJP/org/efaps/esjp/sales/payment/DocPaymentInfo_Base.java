@@ -38,7 +38,6 @@ import org.efaps.admin.dbproperty.DBProperties;
 import org.efaps.admin.event.Parameter;
 import org.efaps.admin.program.esjp.EFapsApplication;
 import org.efaps.admin.program.esjp.EFapsUUID;
-import org.efaps.db.Context;
 import org.efaps.db.Instance;
 import org.efaps.db.MultiPrintQuery;
 import org.efaps.db.PrintQuery;
@@ -56,10 +55,8 @@ import org.efaps.esjp.erp.RateInfo;
 import org.efaps.esjp.sales.document.AbstractDocumentTax;
 import org.efaps.esjp.sales.document.AbstractDocumentTax_Base.DocTaxInfo;
 import org.efaps.esjp.sales.util.Sales;
-import org.efaps.esjp.ui.html.Table;
 import org.efaps.util.EFapsException;
 import org.joda.time.DateTime;
-import org.joda.time.format.DateTimeFormat;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -1167,8 +1164,8 @@ public abstract class DocPaymentInfo_Base
                                            final boolean _perPayment)
         throws EFapsException
     {
-        final DecimalFormat formatter = NumberFormatter.get().getFrmt4Total(_parameter.getInstance().getType());
-
+        NumberFormatter.get().getFrmt4Total(_parameter.getInstance().getType());
+/**
         final Table table = new Table()
                         .setStyle("width:100%;")
                         .addRow()
@@ -1212,7 +1209,8 @@ public abstract class DocPaymentInfo_Base
                         .addColumn(getLabel("Balance"), "font-weight:bold;text-align:right", 4)
                         .addColumn(frmtAmount(formatter, _payInfo.getBalanceInCurrency(_currencyInst.getInstance(),
                                         _perPayment), _currencyInst), "text-align: right;");
-        return table.toHtml();
+        return table.toHtml();**/
+        return null;
     }
 
     private static String getLabel(final String _key)

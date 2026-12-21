@@ -38,10 +38,8 @@ import org.efaps.db.Instance;
 import org.efaps.esjp.ci.CIFormSales;
 import org.efaps.esjp.ci.CISales;
 import org.efaps.esjp.common.parameter.ParameterUtil;
-import org.efaps.esjp.common.util.InterfaceUtils;
 import org.efaps.esjp.erp.NumberFormatter;
 import org.efaps.esjp.sales.Calculator;
-import org.efaps.esjp.sales.Channel;
 import org.efaps.esjp.sales.document.AbstractDocumentTax_Base.DocTaxInfo;
 import org.efaps.esjp.sales.util.Sales;
 import org.efaps.util.EFapsException;
@@ -132,9 +130,6 @@ public abstract class IncomingProfServReceipt_Base
     {
         super.add2UpdateMap4Contact(_parameter, _contactInstance, _map);
         if (Sales.INCOMINGPROFSERVREC_ACTIVATECONDITION.get()) {
-            InterfaceUtils.appendScript4FieldUpdate(_map,
-                            new Channel().getConditionJs(_parameter, _contactInstance,
-                                            CISales.ChannelPurchaseCondition2Contact));
         }
     }
 

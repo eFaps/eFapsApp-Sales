@@ -57,10 +57,8 @@ import org.efaps.admin.event.Return.ReturnValues;
 import org.efaps.admin.program.esjp.EFapsApplication;
 import org.efaps.admin.program.esjp.EFapsUUID;
 import org.efaps.admin.program.esjp.Listener;
-import org.efaps.admin.ui.AbstractCommand;
 import org.efaps.admin.ui.AbstractUserInterfaceObject.TargetMode;
 import org.efaps.admin.ui.field.Field;
-import org.efaps.api.ui.IMapFilter;
 import org.efaps.ci.CIType;
 import org.efaps.db.AttributeQuery;
 import org.efaps.db.CachedInstanceQuery;
@@ -85,8 +83,6 @@ import org.efaps.esjp.common.parameter.ParameterUtil;
 import org.efaps.esjp.common.properties.PropertiesUtil;
 import org.efaps.esjp.common.uiform.Field_Base.DropDownPosition;
 import org.efaps.esjp.common.uiform.Field_Base.ListType;
-import org.efaps.esjp.common.util.InterfaceUtils;
-import org.efaps.esjp.common.util.InterfaceUtils_Base.DojoLibs;
 import org.efaps.esjp.contacts.Contacts;
 import org.efaps.esjp.db.InstanceUtils;
 import org.efaps.esjp.erp.CommonDocument;
@@ -111,9 +107,6 @@ import org.efaps.esjp.sales.tax.xml.Taxes;
 import org.efaps.esjp.sales.util.Sales;
 import org.efaps.esjp.sales.util.Sales.TaxPerception;
 import org.efaps.esjp.sales.util.Sales.TaxRetention;
-import org.efaps.ui.wicket.models.objects.UIForm;
-import org.efaps.ui.wicket.models.objects.UITable;
-import org.efaps.ui.wicket.models.objects.UITable.TableFilter;
 import org.efaps.util.EFapsException;
 import org.efaps.util.cache.CacheReloadException;
 import org.joda.time.DateTime;
@@ -292,7 +285,7 @@ public abstract class AbstractDocument_Base
         final List<Map<String, String>> list = new ArrayList<>();
         final Map<String, Map<String, String>> tmpMap = new TreeMap<>();
 
-        InterfaceUtils.addMaxResult2QueryBuilder4AutoComplete(_parameter, _queryBldr);
+       // InterfaceUtils.addMaxResult2QueryBuilder4AutoComplete(_parameter, _queryBldr);
         add2QueryBldr(_parameter, _queryBldr);
         _queryBldr.addWhereAttrMatchValue(CISales.DocumentAbstract.Name, req + "*").setIgnoreCase(true);
 
@@ -436,7 +429,7 @@ public abstract class AbstractDocument_Base
             final TaxRetention retention = print.getSelect(selRetention);
             final TaxPerception perception = print.getSelect(selPerception);
 
-            StringBuilder js = new StringBuilder();
+            final StringBuilder js = new StringBuilder();
             final StringBuilder label = new StringBuilder();
             if (TaxRetention.AGENT.equals(retention)) {
                 label.append(DBProperties.getProperty(TaxRetention.class.getName()
@@ -463,13 +456,13 @@ public abstract class AbstractDocument_Base
                     .append(" style: \"color: red; font-size: 12pt; font-weight: bold; margin-left: 10px;\" }")
                     .append(" , _node)")
                     .append("});");
-                js = InterfaceUtils.wrapInDojoRequire(_parameter, js, DojoLibs.DOMCONSTRUCT,  DojoLibs.QUERY);
-                js = InterfaceUtils.wrappInScriptTag(_parameter, js, false, 100);
+               // js = InterfaceUtils.wrapInDojoRequire(_parameter, js, DojoLibs.DOMCONSTRUCT,  DojoLibs.QUERY);
+                //js = InterfaceUtils.wrappInScriptTag(_parameter, js, false, 100);
             } else {
                 js.append("domConstruct.destroy(\"eFapsRD4C\");");
-                js = InterfaceUtils.wrapInDojoRequire(_parameter, js, DojoLibs.DOMCONSTRUCT,  DojoLibs.QUERY);
+            //    js = InterfaceUtils.wrapInDojoRequire(_parameter, js, DojoLibs.DOMCONSTRUCT,  DojoLibs.QUERY);
             }
-            InterfaceUtils.appendScript4FieldUpdate(_map, js);
+            //InterfaceUtils.appendScript4FieldUpdate(_map, js);
         }
     }
 
@@ -604,7 +597,7 @@ public abstract class AbstractDocument_Base
                 }
                 map.put(infofield, label);
                 map.put(input, fieldName);
-                final StringBuilder js = new StringBuilder()
+                new StringBuilder()
                     .append("require([\"dojo/query\", \"dojo/dom-construct\"], function(query, domConstruct) { ")
                     .append("query(\"div  + input[name='").append(input).append("']\").forEach(domConstruct.destroy); ")
                     .append(" query(\"span[name='").append(infofield).append("']\").forEach(function(node){")
@@ -618,9 +611,9 @@ public abstract class AbstractDocument_Base
                     .append("\", node, \"last\"); \n")
                     .append("});")
                     .append("});");
-                InterfaceUtils.appendScript4FieldUpdate(map, js.toString());
+
             }
-            InterfaceUtils.appendScript4FieldUpdate(map, getCleanJS(_parameter));
+
             ret.add(map);
         }
         return ret;
@@ -689,11 +682,10 @@ public abstract class AbstractDocument_Base
         throws EFapsException
     {
         final Return retVal = new Return();
-        final var js1 = getJavaScript4SelectDoc(_parameter);
-        final var js2 = getJavaScript4Doc(_parameter);
-        final var js3 = getJavaScript4Contact(_parameter);
-        retVal.put(ReturnValues.SNIPLETT,
-                        InterfaceUtils.wrappInScriptTag(_parameter, js1 + js2 + js3, true, 1500));
+        getJavaScript4SelectDoc(_parameter);
+        getJavaScript4Doc(_parameter);
+        getJavaScript4Contact(_parameter);
+
         return retVal;
     }
 
@@ -751,10 +743,9 @@ public abstract class AbstractDocument_Base
                 // if only one instance is given it might be a copy and not a derived
                 if (instances.size() == 1) {
                     final Instance instance = instances.get(0);
-                    // in case of copy check if it is really a copy (meaning the same type will be created)
-                    final Object object = _parameter.get(ParameterValues.CLASS);
-                    if (copy && object instanceof final UIForm uiForm) {
-                        final Type type = uiForm.getCommand().getTargetCreateType();
+                    _parameter.get(ParameterValues.CLASS);
+                    if (copy) {
+                        final Type type = null;
                         if (type != null && !instance.getType().equals(type)) {
                             copy = false;
                         }
@@ -793,8 +784,7 @@ public abstract class AbstractDocument_Base
                     .append(getJavaScript4Positions(_parameter, instCall));
             }
         }
-        return InterfaceUtils.wrapInDojoRequire(_parameter, js, DojoLibs.QUERY, DojoLibs.DOM,
-                        DojoLibs.DOMCONSTRUCT, DojoLibs.NUMBER).toString();
+        return null;
     }
 
     /**
@@ -805,26 +795,9 @@ public abstract class AbstractDocument_Base
     public Return getJavaScript4Search(final Parameter _parameter)
         throws EFapsException
     {
-        final Object uiObject = _parameter.get(ParameterValues.CLASS);
-        Status status = null;
-        String selContact = null;
-        if (uiObject instanceof UIForm) {
-            final AbstractCommand cmd = ((UIForm) uiObject).getCallingCommand();
-            if (cmd != null) {
-                final String statusGrp = getProperty(_parameter, "StatusGroup");
-                if (containsProperty(_parameter, "Status4SearchKey")) {
-                    final String statusStr = cmd.getProperty(getProperty(_parameter, "Status4SearchKey"));
-                    if (statusGrp != null && statusStr != null) {
-                        if (isUUID(statusGrp)) {
-                            status = Status.find(UUID.fromString(statusGrp), statusStr);
-                        } else {
-                            status = Status.find(statusGrp, statusStr);
-                        }
-                    }
-                }
-                selContact = cmd.getProperty("Select4SearchContact");
-            }
-        }
+        _parameter.get(ParameterValues.CLASS);
+        final Status status = null;
+        final String selContact = null;
 
         final Instance instance = _parameter.getInstance() != null
                         ? _parameter.getInstance() : _parameter.getCallInstance();
@@ -848,11 +821,10 @@ public abstract class AbstractDocument_Base
         }
 
         if (status != null) {
-            js.append(getSetFieldValue(0, "status", Long.valueOf(status.getId()).toString()));
+            js.append(getSetFieldValue(0, "status", Long.toString(status.getId())));
         }
 
         final Return retVal = new Return();
-        retVal.put(ReturnValues.SNIPLETT, InterfaceUtils.wrappInScriptTag(_parameter, js, true, 1500));
         return retVal;
     }
 
@@ -1386,13 +1358,13 @@ public abstract class AbstractDocument_Base
                                 origBean.setQuantity(origBean.getQuantity().subtract(quantity));
                                 if (origBean.getQuantity().compareTo(BigDecimal.ZERO) > 0) {
                                     break;
-                                } else if (origBean.getQuantity().compareTo(BigDecimal.ZERO) == 0) {
+                                }
+                                if (origBean.getQuantity().compareTo(BigDecimal.ZERO) == 0) {
                                     toBeRemoved.add(origBean);
                                     break;
-                                } else {
-                                    quantity = origBean.getQuantity().negate();
-                                    toBeRemoved.add(origBean);
                                 }
+                                quantity = origBean.getQuantity().negate();
+                                toBeRemoved.add(origBean);
                             }
                         }
                         _values.removeAll(toBeRemoved);
@@ -1676,8 +1648,7 @@ public abstract class AbstractDocument_Base
             }
             js.append("}");
             if (_map != null) {
-                InterfaceUtils.appendScript4FieldUpdate(_map, InterfaceUtils.wrapInDojoRequire(_parameter, js,
-                            DojoLibs.QUERY, DojoLibs.DOM, DojoLibs.DOMCONSTRUCT, DojoLibs.NUMBER));
+
             }
         }
         return js;
@@ -2168,33 +2139,6 @@ public abstract class AbstractDocument_Base
         final List<DropDownPosition> values = getSerialNumbers(_parameter);
         for (final DropDownPosition position: values) {
             position.setValue(position.getValue() + "-*");
-        }
-        final UIForm uiform = (UIForm) _parameter.get(ParameterValues.CLASS);
-        final String sessKey =  uiform.getCallingCommand().getUUID() + "-" + UITable.UserCacheKey.FILTER.getValue();
-        if (Context.getThreadContext().containsSessionAttribute(sessKey)) {
-            @SuppressWarnings("unchecked")
-            final Map<String, TableFilter> sessfilter = (Map<String, TableFilter>) Context
-                            .getThreadContext().getSessionAttribute(sessKey);
-            final IUIValue fieldValue = (IUIValue) _parameter.get(ParameterValues.UIOBJECT);
-            if (sessfilter.containsKey(fieldValue.getField().getName())) {
-                final TableFilter filter = sessfilter.get(fieldValue.getField().getName());
-                final IMapFilter map = (IMapFilter) filter.getFilter();
-                if (map != null && map.containsKey(fieldValue.getField().getName())) {
-                    final String[] selected = (String[]) map.get(fieldValue.getField().getName());
-                    if (selected != null && selected.length > 0) {
-                        for (final DropDownPosition position: values) {
-                            for (final String sel : selected) {
-                                if (position.getValue().equals(sel)) {
-                                    position.setSelected(true);
-                                    break;
-                                } else {
-                                    position.setSelected(false);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
         }
         final Return ret = new Return();
         ret.put(ReturnValues.VALUES, values);

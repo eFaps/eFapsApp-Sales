@@ -17,21 +17,15 @@ package org.efaps.esjp.sales.report;
 
 import java.io.File;
 import java.math.BigDecimal;
-import java.text.DecimalFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Set;
 import java.util.UUID;
 
-import org.apache.commons.collections4.comparators.ComparatorChain;
 import org.efaps.admin.common.MsgPhrase;
 import org.efaps.admin.datamodel.Type;
 import org.efaps.admin.dbproperty.DBProperties;
@@ -43,7 +37,6 @@ import org.efaps.admin.program.esjp.EFapsApplication;
 import org.efaps.admin.program.esjp.EFapsUUID;
 import org.efaps.admin.program.esjp.Listener;
 import org.efaps.db.Context;
-import org.efaps.db.Instance;
 import org.efaps.db.MultiPrintQuery;
 import org.efaps.db.QueryBuilder;
 import org.efaps.db.SelectBuilder;
@@ -60,18 +53,10 @@ import org.efaps.esjp.erp.AbstractGroupedByDate_Base.DateGroup;
 import org.efaps.esjp.erp.Currency;
 import org.efaps.esjp.erp.CurrencyInst;
 import org.efaps.esjp.erp.FilteredReport;
-import org.efaps.esjp.erp.NumberFormatter;
 import org.efaps.esjp.erp.rest.modules.IFilteredReportProvider;
 import org.efaps.esjp.sales.listener.IOnDocumentSumReport;
 import org.efaps.esjp.sales.report.DocumentSumGroupedByDate_Base.ValueList;
 import org.efaps.esjp.sales.util.Sales;
-import org.efaps.esjp.ui.html.dojo.charting.Axis;
-import org.efaps.esjp.ui.html.dojo.charting.ColumnsChart;
-import org.efaps.esjp.ui.html.dojo.charting.Data;
-import org.efaps.esjp.ui.html.dojo.charting.Orientation;
-import org.efaps.esjp.ui.html.dojo.charting.PlotLayout;
-import org.efaps.esjp.ui.html.dojo.charting.Serie;
-import org.efaps.esjp.ui.html.dojo.charting.Util;
 import org.efaps.esjp.ui.rest.AutocompleteController;
 import org.efaps.esjp.ui.rest.dto.AutocompleteResponseDto;
 import org.efaps.esjp.ui.rest.dto.OptionDto;
@@ -150,118 +135,6 @@ public abstract class DocumentSumReport_Base
      * DataBean list.
      */
     private ValueList valueList;
-
-    /**
-     * Generate report.
-     *
-     * @param _parameter Parameter as passed by the eFasp API
-     * @return Return containing html snipplet
-     * @throws EFapsException on error
-     */
-    public Return generateReport(final Parameter _parameter)
-        throws EFapsException
-    {
-        final Return ret = new Return();
-        final AbstractDynamicReport dyRp = getReport(_parameter);
-        final String html = dyRp.getHtmlSnipplet(_parameter);
-
-        final ValueList values = getData(_parameter).groupBy("partial", "type");
-
-        final ComparatorChain<Map<String, Object>> chain = new ComparatorChain<>();
-        chain.addComparator((_o1,
-                             _o2) -> 0);
-        Collections.sort(values, chain);
-
-        int x = 0;
-        final Map<String, Integer> xmap = new LinkedHashMap<>();
-
-        final Map<String, ColumnsChart> carts = new HashMap<>();
-        final Map<String, Map<String, Serie<Data>>> seriesMap = new HashMap<>();
-        final Axis xAxis = new Axis().setName("x");
-        for (final Map<String, Object> map : values) {
-
-            if (!xmap.containsKey(map.get("partial"))) {
-                xmap.put((String) map.get("partial"), x++);
-            }
-
-            final ColumnsChart columsChart;
-            final Map<String, Serie<Data>> series;
-            if (carts.containsKey(map.get("type"))) {
-                columsChart = carts.get(map.get("type"));
-                series = seriesMap.get(map.get("type"));
-            } else {
-                series = new HashMap<>();
-                columsChart = new ColumnsChart().setPlotLayout(PlotLayout.CLUSTERED)
-                                .setGap(5).setWidth(650).setHeight(400);
-                columsChart.setTitle((String) map.get("type"));
-                columsChart.setOrientation(Orientation.VERTICAL_CHART_LEGEND);
-                CurrencyInst selected = null;
-                final Map<String, Object> filterMap = getFilterMap(_parameter);
-                boolean isBase = false;
-                if (filterMap.containsKey("currency")) {
-                    final CurrencyFilterValue filter = (CurrencyFilterValue) filterMap.get("currency");
-                    if (filter.getObject() instanceof Instance && filter.getObject().isValid()) {
-                        selected = CurrencyInst.get(filter.getObject());
-                    } else if (filter.getObject() instanceof Instance && "BASE".equals(filter.getObject().getKey())) {
-                        isBase = true;
-                    }
-                }
-                if (selected == null) {
-                    if (!isBase) {
-                        for (final CurrencyInst currency : CurrencyInst.getAvailable()) {
-                            final Serie<Data> serie = new Serie<>();
-                            serie.setName(currency.getName());
-                            series.put(currency.getISOCode(), serie);
-                            columsChart.addSerie(serie);
-                        }
-                    }
-                    final Serie<Data> baseSerie = new Serie<>();
-                    series.put("BASE", baseSerie);
-                    baseSerie.setName(DBProperties.getProperty(DocumentSumReport.class.getName() + ".BASE")
-                                    + " " + CurrencyInst.get(Currency.getBaseCurrency()).getSymbol());
-                    columsChart.addSerie(baseSerie);
-                } else {
-                    final Serie<Data> serie = new Serie<>();
-                    serie.setName(selected.getName());
-                    series.put(selected.getISOCode(), serie);
-                    columsChart.addSerie(serie);
-                }
-                columsChart.addAxis(xAxis);
-                carts.put((String) map.get("type"), columsChart);
-                seriesMap.put((String) map.get("type"), series);
-            }
-
-            for (final Entry<String, Object> entry : map.entrySet()) {
-                final DecimalFormat fmtr = NumberFormatter.get().getFormatter();
-                final Data dataTmp = new Data().setSimple(false);
-                final Serie<Data> serie = series.get(entry.getKey());
-                if (serie != null) {
-                    serie.addData(dataTmp);
-                    final BigDecimal y = ((BigDecimal) entry.getValue()).abs();
-                    dataTmp.setXValue(xmap.get(map.get("partial")));
-                    dataTmp.setYValue(y);
-                    dataTmp.setTooltip(fmtr.format(y) + " " + serie.getName() + " - " + map.get("partial"));
-                }
-            }
-
-        }
-        final List<Map<String, Object>> labels = new ArrayList<>();
-        for (final Entry<String, Integer> entry : xmap.entrySet()) {
-            final Map<String, Object> map = new HashMap<>();
-            map.put("value", entry.getValue());
-            map.put("text", Util.wrap4String(entry.getKey()));
-            labels.add(map);
-        }
-        xAxis.setLabels(Util.mapCollectionToObjectArray(labels));
-        final StringBuilder chartHtml = new StringBuilder()
-                        .append("<div style=\"position: relative;\">");
-        for (final ColumnsChart chart : carts.values()) {
-            chartHtml.append("<div style=\"float:left\">").append(chart.getHtmlSnipplet()).append("</div>");
-        }
-        chartHtml.append("</div>");
-        ret.put(ReturnValues.SNIPLETT, html + chartHtml);
-        return ret;
-    }
 
     /**
      * Export report.

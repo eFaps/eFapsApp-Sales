@@ -25,7 +25,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -54,7 +53,6 @@ import org.efaps.esjp.erp.Currency;
 import org.efaps.esjp.erp.RateInfo;
 import org.efaps.esjp.products.PriceList;
 import org.efaps.esjp.sales.util.Sales;
-import org.efaps.esjp.ui.html.HtmlTable;
 import org.efaps.util.EFapsException;
 import org.joda.time.DateTime;
 import org.joda.time.format.DateTimeFormat;
@@ -652,25 +650,7 @@ public abstract class PriceUtil_Base
     protected String getTable4PriceListHistory(final Map<String, List<String>> _products,
                                                final List<String> _heads)
     {
-        final HtmlTable htmlT = new HtmlTable();
-        htmlT.table();
-        htmlT.tr();
-        htmlT.th("Producto");
-        for (final String head : _heads) {
-            htmlT.th(head);
-        }
-        htmlT.trC();
-        for (final Entry<String, List<String>> entry : _products.entrySet()) {
-            htmlT.tr();
-            htmlT.td(entry.getKey());
-            for (final String entry2 : entry.getValue()) {
-                htmlT.td(entry2);
-            }
-            htmlT.trC();
-        }
-        htmlT.tableC();
-
-        return htmlT.toString();
+       return null;
     }
 
     /**
